@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "seed:operator": "node src/scripts/seed-operator.js"
+    "seed:operator": "node src/scripts/seed-operator.js",
+    "seed:leads": "node src/scripts/seed-sample-leads.js"
   },
   "keywords": [],
   "author": "",

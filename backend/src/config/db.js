@@ -4,12 +4,24 @@ let mongoClient = null;
 let database = null;
 let dbStatus = 'not_configured';
 
-async function ensureAuthIndexes(db) {
-  await db.collection('users').createIndex({ email: 1 }, { unique: true });
-  await db.collection('sessions').createIndex({ tokenHash: 1 }, { unique: true });
-  await db
-    .collection('sessions')
-    .createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+async function ensureIndexes(db) {
+  await Promise.all([
+    db.collection('users').createIndex({ email: 1 }, { unique: true }),
+    db.collection('sessions').createIndex({ tokenHash: 1 }, { unique: true }),
+    db
+      .collection('sessions')
+      .createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+    db.collection('leads').createIndex({ 'student.mobileNormalized': 1 }),
+    db.collection('leads').createIndex({ isArchived: 1, createdAt: -1 }),
+    db.collection('leads').createIndex({ status: 1, createdAt: -1 }),
+    db.collection('courses').createIndex({ slug: 1 }, { unique: true }),
+    db.collection('courses').createIndex({ isActive: 1 }),
+    db.collection('leadsources').createIndex({ slug: 1 }, { unique: true }),
+    db.collection('leadsources').createIndex({ isActive: 1 }),
+    db.collection('followups').createIndex({ status: 1, scheduledAt: 1 }),
+    db.collection('followups').createIndex({ leadId: 1, scheduledAt: 1 }),
+    db.collection('activities').createIndex({ leadId: 1, createdAt: -1 }),
+  ]);
 }
 
 async function connectDatabase(uri) {
@@ -26,7 +38,7 @@ async function connectDatabase(uri) {
     await mongoClient.connect();
     database = mongoClient.db();
     await database.command({ ping: 1 });
-    await ensureAuthIndexes(database);
+    await ensureIndexes(database);
     dbStatus = 'connected';
     return database;
   } catch (error) {
@@ -55,6 +67,31 @@ function getDb() {
   return database;
 }
 
+function getMongoClient() {
+  if (!mongoClient) {
+    const err = new Error('Database client is not connected');
+    err.status = 503;
+    throw err;
+  }
+  return mongoClient;
+}
+
+async function runInTransaction(work) {
+  const client = getMongoClient();
+  const db = getDb();
+  const session = client.startSession();
+  let result;
+
+  try {
+    await session.withTransaction(async () => {
+      result = await work({ db, session });
+    });
+    return result;
+  } finally {
+    await session.endSession();
+  }
+}
+
 async function pingDatabase() {
   if (!database) {
     return dbStatus;
@@ -72,5 +109,7 @@ module.exports = {
   connectDatabase,
   disconnectDatabase,
   getDb,
+  getMongoClient,
+  runInTransaction,
   pingDatabase,
 };
