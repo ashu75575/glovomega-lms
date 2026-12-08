@@ -36,7 +36,7 @@ export default function LoginPage() {
     fetchCurrentOperator()
       .then(() => {
         if (active) {
-          router.replace("/");
+          router.replace("/dashboard");
         }
       })
       .catch(() => {
@@ -67,7 +67,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await loginOperator(trimmedEmail, password);
-      router.replace("/");
+      router.replace("/dashboard");
     } catch (err) {
       if (err instanceof ApiError) {
         setErrorMessage(err.message);

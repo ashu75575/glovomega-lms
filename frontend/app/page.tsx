@@ -189,7 +189,6 @@ export default function WorkspacePage() {
               </div>
             </CardContent>
           </Card>
-
           <BackendStatus />
         </div>
       </main>

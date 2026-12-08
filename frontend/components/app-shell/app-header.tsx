@@ -1,0 +1,104 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu, LogOut, CalendarPlus, ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useOperatorSession } from "@/components/auth/operator-session-provider";
+import { getPageTitleForPath } from "./nav-items";
+
+interface AppHeaderProps {
+  onOpenMobileNav: () => void;
+}
+
+export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
+  const pathname = usePathname();
+  const { operator, signOut, signingOut } = useOperatorSession();
+  const pageTitle = getPageTitleForPath(pathname);
+
+  return (
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-card/95 px-4 backdrop-blur-xs sm:px-6">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={onOpenMobileNav}
+          aria-label="Open navigation menu"
+          className="size-11 md:hidden"
+        >
+          <Menu />
+        </Button>
+        <span className="truncate text-sm font-medium text-foreground">
+          {pageTitle}
+        </span>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          nativeButton={false}
+          render={<Link href="/follow-ups?schedule=1" />}
+          className="hidden sm:inline-flex"
+        >
+          <CalendarPlus data-icon="inline-start" />
+          Schedule follow-up
+        </Button>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-9 gap-2 px-2.5 text-sm font-normal"
+              />
+            }
+          >
+            <span className="flex size-6 items-center justify-center rounded-full bg-secondary text-xs font-medium text-secondary-foreground">
+              {operator.name.slice(0, 1).toUpperCase()}
+            </span>
+            <span className="hidden max-w-36 truncate text-foreground sm:inline">
+              {operator.name}
+            </span>
+            <ChevronDown className="size-3.5 text-muted-foreground" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="flex flex-col gap-0.5 py-1.5">
+                <span className="truncate text-xs font-medium text-foreground">
+                  {operator.name}
+                </span>
+                <span className="truncate font-normal text-muted-foreground">
+                  {operator.email}
+                </span>
+              </DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem
+                onClick={signOut}
+                disabled={signingOut}
+                variant="destructive"
+              >
+                <LogOut />
+                <span>{signingOut ? "Signing out" : "Sign out"}</span>
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </header>
+  );
+}
