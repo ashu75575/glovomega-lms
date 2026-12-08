@@ -1,0 +1,25 @@
+# PRIVATE — never push to GitHub
+.agent-workspace/
+
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs and caches
+*.log
+npm-debug.log*
+.eslintcache
+coverage/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
