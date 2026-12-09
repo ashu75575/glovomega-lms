@@ -333,7 +333,7 @@ function FollowUpsWorkspace() {
           </TabsList>
         </Tabs>
 
-        <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative w-full sm:max-w-xs">
               <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -595,7 +595,7 @@ function FollowUpsWorkspace() {
                 className="max-h-[70vh] overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Table>
-                  <TableHeader className="sticky top-0 z-10 bg-card/95 backdrop-blur-xs">
+                  <TableHeader className="sticky top-0 z-10 bg-secondary">
                     <TableRow>
                       <TableHead className="pl-4">Student</TableHead>
                       <TableHead>Scheduled</TableHead>

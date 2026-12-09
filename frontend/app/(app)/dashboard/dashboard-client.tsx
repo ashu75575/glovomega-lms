@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
   AlertCircle,
   ArrowRight,
@@ -70,16 +69,16 @@ const STATUS_BAR_SEGMENTS: Array<{
   label: string;
   colorClass: string;
 }> = [
-  { status: "NEW", label: "New", colorClass: "bg-sky-500" },
-  { status: "CONTACTED", label: "Contacted", colorClass: "bg-indigo-500" },
+  { status: "NEW", label: "New", colorClass: "bg-blue-500" },
+  { status: "CONTACTED", label: "Contacted", colorClass: "bg-slate-400" },
   { status: "INTERESTED", label: "Interested", colorClass: "bg-amber-500" },
   { status: "FOLLOW_UP", label: "Follow-up", colorClass: "bg-violet-500" },
-  { status: "CONVERTED", label: "Converted", colorClass: "bg-emerald-500" },
+  { status: "CONVERTED", label: "Converted", colorClass: "bg-emerald-600" },
   { status: "LOST", label: "Lost", colorClass: "bg-rose-500" },
 ];
 
 const KPI_LINK_CLASS =
-  "group rounded-xl border border-border bg-card p-4 transition-[transform,background-color,border-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-foreground/20 hover:bg-accent/35 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "group rounded-lg border border-border bg-card p-4 transition-colors hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export function DashboardClient() {
   const [period, setPeriod] = useState<DashboardPeriod>("30d");
@@ -201,12 +200,7 @@ export function DashboardClient() {
           </div>
         </div>
       ) : (
-        <motion.div
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.18, ease: "easeOut" }}
-          className="flex flex-col gap-6"
-        >
+        <div className="flex flex-col gap-6">
           {/* Live Follow-up Queue first for daily operational priority */}
           <section aria-label="Follow-up queue" className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
@@ -433,11 +427,9 @@ export function DashboardClient() {
                         if (count === 0) return null;
                         const pct = (count / data.lifetime.totalActive) * 100;
                         return (
-                          <motion.div
+                          <div
                             key={seg.status}
-                            initial={{ width: 0 }}
-                            animate={{ width: `${pct}%` }}
-                            transition={{ duration: 0.4, ease: "easeOut" }}
+                            style={{ width: `${pct}%` }}
                             className={seg.colorClass}
                             title={`${seg.label}: ${count}`}
                           />
@@ -602,10 +594,8 @@ export function DashboardClient() {
                             </span>
                           </div>
                           <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                            <motion.div
-                              initial={{ width: 0 }}
-                              animate={{ width: `${widthPct}%` }}
-                              transition={{ duration: 0.4, ease: "easeOut" }}
+                            <div
+                              style={{ width: `${widthPct}%` }}
                               className="h-full rounded-full bg-primary"
                             />
                           </div>
@@ -671,11 +661,9 @@ export function DashboardClient() {
                             </span>
                           </div>
                           <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                            <motion.div
-                              initial={{ width: 0 }}
-                              animate={{ width: `${widthPct}%` }}
-                              transition={{ duration: 0.4, ease: "easeOut" }}
-                              className="h-full rounded-full bg-emerald-500"
+                            <div
+                              style={{ width: `${widthPct}%` }}
+                              className="h-full rounded-full bg-emerald-600"
                             />
                           </div>
                         </Link>
@@ -731,10 +719,8 @@ export function DashboardClient() {
                             <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
                               {day.totalLeads}
                             </span>
-                            <motion.div
-                              initial={{ height: 0 }}
-                              animate={{ height: `${heightPct}%` }}
-                              transition={{ duration: 0.35, ease: "easeOut" }}
+                            <div
+                              style={{ height: `${heightPct}%` }}
                               className="w-full max-w-8 rounded-t bg-primary/85 transition-colors hover:bg-primary"
                             />
                           </div>
@@ -796,7 +782,7 @@ export function DashboardClient() {
               </CardContent>
             </Card>
           </div>
-        </motion.div>
+        </div>
       )}
     </div>
   );

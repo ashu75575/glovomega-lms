@@ -393,7 +393,7 @@ export function LeadsClient() {
         </Alert>
       )}
 
-      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3">
+      <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="grid flex-1 gap-2.5 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
             <div className="relative w-full lg:w-64">
@@ -890,7 +890,7 @@ export function LeadsClient() {
                 className="max-h-[70vh] overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Table>
-                  <TableHeader className="sticky top-0 z-10 bg-card/95 backdrop-blur-xs">
+                  <TableHeader className="sticky top-0 z-10 bg-secondary">
                     <TableRow>
                       <TableHead className="pl-4">Student</TableHead>
                       <TableHead>Course &amp; Source</TableHead>

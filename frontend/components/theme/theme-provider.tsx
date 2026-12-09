@@ -50,7 +50,7 @@ function applyThemeToDom(pref: ThemePreference) {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemePreference>(() => {
-    if (typeof window === "undefined") return "dark";
+    if (typeof window === "undefined") return "light";
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY);
       if (stored === "dark" || stored === "light" || stored === "system") {
@@ -59,11 +59,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     } catch {
       // Ignore storage restrictions
     }
-    return "dark";
+    return "light";
   });
 
   const [systemScheme, setSystemScheme] = useState<ResolvedTheme>(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return "dark";
+    if (typeof window === "undefined" || !window.matchMedia) return "light";
     return window.matchMedia("(prefers-color-scheme: dark)").matches
       ? "dark"
       : "light";

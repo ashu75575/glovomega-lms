@@ -36,6 +36,8 @@ const STATUS_STYLES = {
     "border-status-success-border bg-status-success-bg text-status-success-fg",
   warning:
     "border-status-warning-border bg-status-warning-bg text-status-warning-fg",
+  violet:
+    "border-status-violet-border bg-status-violet-bg text-status-violet-fg",
   danger: "border-status-danger-border bg-status-danger-bg text-status-danger-fg",
   muted: "border-status-muted-border bg-status-muted-bg text-status-muted-fg",
 } as const;
@@ -59,9 +61,9 @@ const LEAD_STATUS_META: Record<
   { label: string; tone: keyof typeof STATUS_STYLES }
 > = {
   NEW: { label: "New", tone: "info" },
-  CONTACTED: { label: "Contacted", tone: "info" },
-  INTERESTED: { label: "Interested", tone: "success" },
-  FOLLOW_UP: { label: "Follow-up", tone: "warning" },
+  CONTACTED: { label: "Contacted", tone: "muted" },
+  INTERESTED: { label: "Interested", tone: "warning" },
+  FOLLOW_UP: { label: "Follow-up", tone: "violet" },
   CONVERTED: { label: "Converted", tone: "success" },
   LOST: { label: "Lost", tone: "danger" },
 };

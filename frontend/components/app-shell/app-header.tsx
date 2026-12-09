@@ -27,7 +27,7 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
   const pageTitle = getPageTitleForPath(pathname);
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/90 px-4 backdrop-blur-sm sm:px-6">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 sm:px-6">
       <div className="flex min-w-0 items-center gap-2.5">
         <Button
           type="button"

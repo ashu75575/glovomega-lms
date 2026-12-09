@@ -21,17 +21,17 @@ export const metadata: Metadata = {
   description: "Coaching Lead Management System for single-operator admissions",
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var k="glovomega-theme";var t=localStorage.getItem(k);var d=t==="light"?false:t==="system"?window.matchMedia("(prefers-color-scheme: dark)").matches:true;document.documentElement.classList.toggle("dark",d);var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute("content",t==="system"?"dark light":(d?"dark":"light"));}catch(e){document.documentElement.classList.add("dark");}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var k="glovomega-theme";var t=localStorage.getItem(k);var d=t==="dark"?true:t==="system"?window.matchMedia("(prefers-color-scheme: dark)").matches:false;document.documentElement.classList.toggle("dark",d);var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute("content",t==="system"?"light dark":(d?"dark":"light"));}catch(e){document.documentElement.classList.remove("dark");}})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${geistMono.variable} dark h-full antialiased`}
+      className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
-        <meta name="color-scheme" content="dark light" />
+        <meta name="color-scheme" content="light dark" />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">

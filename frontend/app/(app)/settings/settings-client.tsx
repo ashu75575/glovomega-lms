@@ -23,16 +23,16 @@ const THEME_OPTIONS: Array<{
   Icon: typeof Moon;
 }> = [
   {
-    value: "dark",
-    label: "Dark (Default)",
-    description: "Low-glare slate surfaces for extended desk shifts.",
-    Icon: Moon,
+    value: "light",
+    label: "Light (Default)",
+    description: "Crisp neutral surface for daytime admissions work.",
+    Icon: Sun,
   },
   {
-    value: "light",
-    label: "Light",
-    description: "Crisp paper surface for bright ambient rooms.",
-    Icon: Sun,
+    value: "dark",
+    label: "Dark",
+    description: "Low-glare slate surfaces for dim environments.",
+    Icon: Moon,
   },
   {
     value: "system",
@@ -49,7 +49,7 @@ export function SettingsClient() {
     () => true,
     () => false
   );
-  const currentTheme = mounted ? theme : "dark";
+  const currentTheme = mounted ? theme : "light";
 
   return (
     <div className="flex flex-col gap-6">
@@ -63,7 +63,7 @@ export function SettingsClient() {
           <CardHeader>
             <CardTitle className="text-base font-medium">Appearance</CardTitle>
             <CardDescription>
-              Choose how Glovomega LMS renders across your workspace. Dark theme
+              Choose how Glovomega LMS renders across your workspace. Light theme
               is active by default.
             </CardDescription>
           </CardHeader>
