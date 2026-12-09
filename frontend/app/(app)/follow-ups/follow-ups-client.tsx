@@ -129,7 +129,20 @@ function FollowUpsWorkspace() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const [view, setView] = useState<FollowUpView>("today");
+  const [view, setView] = useState<FollowUpView>(() => {
+    const param = searchParams.get("view");
+    const valid: FollowUpView[] = [
+      "overdue",
+      "today",
+      "upcoming",
+      "completed",
+      "cancelled",
+      "all",
+    ];
+    return param && valid.includes(param as FollowUpView)
+      ? (param as FollowUpView)
+      : "today";
+  });
   const [methodFilter, setMethodFilter] = useState<CommunicationMethod | "">(
     ""
   );

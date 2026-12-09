@@ -189,6 +189,96 @@ export interface ActivityItem {
   createdAt: string;
 }
 
+export type DashboardPeriod = "7d" | "30d" | "this_month" | "all";
+
+export interface DashboardSummary {
+  timezone: string;
+  period: {
+    key: DashboardPeriod;
+    label: string;
+    fromDate: string | null;
+    toDate: string | null;
+  };
+  lifetime: {
+    totalActive: number;
+    totalArchived: number;
+    byStatus: Record<LeadStatus, number>;
+    conversion: {
+      convertedCount: number;
+      lostCount: number;
+      openCount: number;
+      conversionRate: number;
+      lossRate: number;
+      decidedConversionRate: number;
+    };
+  };
+  followUps: {
+    pending: number;
+    overdue: number;
+    dueToday: number;
+    upcoming: number;
+    completed: number;
+    attentionQueue: Array<{
+      id: string;
+      leadId: string;
+      leadName: string;
+      leadMobile: string;
+      courseName: string;
+      scheduledAt: string;
+      communicationMethod: CommunicationMethod;
+      purpose: string;
+      isOverdue: boolean;
+    }>;
+  };
+  periodSummary: {
+    leadsCreated: number;
+    admissions: number;
+    sourceBreakdown: Array<{
+      sourceId: string | null;
+      name: string;
+      totalLeads: number;
+      convertedLeads: number;
+      lostLeads: number;
+      interestedLeads: number;
+      conversionRate: number;
+    }>;
+    courseBreakdown: Array<{
+      courseId: string | null;
+      name: string;
+      totalLeads: number;
+      convertedLeads: number;
+      conversionRate: number;
+    }>;
+    dailyTrend: Array<{
+      date: string;
+      totalLeads: number;
+      convertedLeads: number;
+    }>;
+  };
+  recentActivities: Array<{
+    id: string;
+    leadId: string;
+    leadName: string;
+    type: string;
+    description: string;
+    createdAt: string;
+  }>;
+}
+
+export async function fetchDashboardSummary(
+  period: DashboardPeriod = "30d"
+): Promise<DashboardSummary> {
+  const qs = new URLSearchParams({ period });
+  const res = await apiFetch<DashboardSummary>(
+    `/api/v1/dashboard?${qs.toString()}`,
+    { cache: "no-store" }
+  );
+  if (!res.data) {
+    throw new ApiError("Invalid dashboard response", 500);
+  }
+  return res.data;
+}
+
 export async function fetchLeadOptions(): Promise<{
   courses: CourseOption[];
   sources: SourceOption[];

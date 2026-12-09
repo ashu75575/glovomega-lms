@@ -10,6 +10,7 @@ const authRoutes = require('./modules/auth/auth.routes');
 const leadsRoutes = require('./modules/leads/leads.routes');
 const activitiesRoutes = require('./modules/activities/activities.routes');
 const followupsRoutes = require('./modules/followups/followups.routes');
+const dashboardRoutes = require('./modules/dashboard/dashboard.routes');
 
 function createApp() {
   const app = express();
@@ -56,6 +57,7 @@ function createApp() {
   app.use('/api/v1/leads/:leadId/activities', activitiesRoutes);
   app.use('/api/v1/leads', leadsRoutes);
   app.use('/api/v1/followups', followupsRoutes);
+  app.use('/api/v1/dashboard', dashboardRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

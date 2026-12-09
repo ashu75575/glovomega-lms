@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   Archive,
@@ -92,12 +93,30 @@ type SortOption =
   | "name_asc";
 
 export function LeadsClient() {
+  const searchParams = useSearchParams();
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<LeadStatus | "">("");
+  const [statusFilter, setStatusFilter] = useState<LeadStatus | "">(() => {
+    const param = searchParams.get("status")?.toUpperCase();
+    const valid: LeadStatus[] = [
+      "NEW",
+      "CONTACTED",
+      "INTERESTED",
+      "FOLLOW_UP",
+      "CONVERTED",
+      "LOST",
+    ];
+    return param && valid.includes(param as LeadStatus)
+      ? (param as LeadStatus)
+      : "";
+  });
   const [priorityFilter, setPriorityFilter] = useState<PriorityLevel | "">("");
-  const [courseFilter, setCourseFilter] = useState("");
-  const [sourceFilter, setSourceFilter] = useState("");
+  const [courseFilter, setCourseFilter] = useState(
+    () => searchParams.get("courseId") || ""
+  );
+  const [sourceFilter, setSourceFilter] = useState(
+    () => searchParams.get("sourceId") || ""
+  );
   const [datePreset, setDatePreset] = useState<DateFilterOption>("");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
