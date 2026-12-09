@@ -124,7 +124,7 @@ async function getDashboardSummary({ period = '30d' } = {}) {
       ...activeFollowUpBase,
       status: FOLLOWUP_STATUS.PENDING,
       scheduledAt: {
-        $gte: range.todayBounds.startUtc,
+        $gte: now,
         $lt: range.todayBounds.endUtc,
       },
     }),
