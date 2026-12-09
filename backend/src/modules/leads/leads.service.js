@@ -12,6 +12,10 @@ const {
   escapeRegex,
   normalizeMobile,
 } = require('../../utils/http');
+const {
+  getBusinessTimezone,
+  getDateRangeBoundsUtc,
+} = require('../../utils/timezone');
 const { appendActivity } = require('../activities/activities.service');
 
 const DEFAULT_COURSES = [
@@ -237,6 +241,8 @@ async function listLeads({
   sourceId = null,
   archiveScope = 'active',
   eligibleOnly = false,
+  createdFrom = null,
+  createdTo = null,
   sort = 'createdAt_desc',
   page = 1,
   limit = 20,
@@ -269,6 +275,17 @@ async function listLeads({
   }
   if (sourceId) {
     filter['source.sourceId'] = parseObjectId(sourceId, 'sourceId');
+  }
+  if (createdFrom || createdTo) {
+    const timezone = await getBusinessTimezone(db);
+    const { startUtc, endExclusiveUtc } = getDateRangeBoundsUtc(
+      createdFrom,
+      createdTo,
+      timezone
+    );
+    filter.createdAt = {};
+    if (startUtc) filter.createdAt.$gte = startUtc;
+    if (endExclusiveUtc) filter.createdAt.$lt = endExclusiveUtc;
   }
 
   const trimmed = typeof search === 'string' ? search.trim() : '';

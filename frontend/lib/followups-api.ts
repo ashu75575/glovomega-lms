@@ -226,6 +226,8 @@ export async function fetchLeads(params?: {
   archived?: "active" | "archived" | "all";
   eligibleOnly?: boolean;
   includeArchived?: boolean;
+  createdFrom?: string;
+  createdTo?: string;
   sort?: "createdAt_desc" | "createdAt_asc" | "updatedAt_desc" | "name_asc";
   page?: number;
   limit?: number;
@@ -240,6 +242,8 @@ export async function fetchLeads(params?: {
   if (params?.archived) qs.set("archived", params.archived);
   if (params?.eligibleOnly) qs.set("eligibleOnly", "true");
   if (params?.includeArchived) qs.set("includeArchived", "true");
+  if (params?.createdFrom) qs.set("createdFrom", params.createdFrom);
+  if (params?.createdTo) qs.set("createdTo", params.createdTo);
   if (params?.sort) qs.set("sort", params.sort);
   if (params?.page) qs.set("page", String(params.page));
   if (params?.limit) qs.set("limit", String(params.limit));

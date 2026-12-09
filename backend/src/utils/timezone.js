@@ -97,8 +97,37 @@ function getDayBoundsUtc(referenceDate, timeZone) {
   };
 }
 
+function parseYmd(value) {
+  const [year, month, day] = value.split('-').map(Number);
+  return { year, month, day };
+}
+
+function getDateRangeBoundsUtc(fromStr, toStr, timeZone) {
+  let startUtc = null;
+  let endExclusiveUtc = null;
+
+  if (fromStr) {
+    const { year, month, day } = parseYmd(fromStr);
+    startUtc = zonedMidnightToUtc(year, month, day, timeZone);
+  }
+
+  if (toStr) {
+    const { year, month, day } = parseYmd(toStr);
+    const nextDayRef = new Date(Date.UTC(year, month - 1, day + 1));
+    endExclusiveUtc = zonedMidnightToUtc(
+      nextDayRef.getUTCFullYear(),
+      nextDayRef.getUTCMonth() + 1,
+      nextDayRef.getUTCDate(),
+      timeZone
+    );
+  }
+
+  return { startUtc, endExclusiveUtc };
+}
+
 module.exports = {
   isValidTimeZone,
   getBusinessTimezone,
   getDayBoundsUtc,
+  getDateRangeBoundsUtc,
 };

@@ -107,3 +107,47 @@ export function dateTimeLocalToIsoUtc(
 
   return finalDate.toISOString();
 }
+
+export type DateRangePreset =
+  | "TODAY"
+  | "LAST_7_DAYS"
+  | "LAST_30_DAYS"
+  | "THIS_MONTH";
+
+function formatYmdUtc(date: Date): string {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(date.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function getDateRangePresetBounds(
+  preset: DateRangePreset,
+  timeZone: string = DEFAULT_BUSINESS_TIMEZONE
+): { from: string; to: string } {
+  const todayParts = getZoneParts(new Date(), timeZone);
+  const y = Number(todayParts.year);
+  const m = Number(todayParts.month);
+  const d = Number(todayParts.day);
+  const todayStr = `${todayParts.year}-${todayParts.month}-${todayParts.day}`;
+
+  switch (preset) {
+    case "TODAY":
+      return { from: todayStr, to: todayStr };
+    case "LAST_7_DAYS":
+      return {
+        from: formatYmdUtc(new Date(Date.UTC(y, m - 1, d - 6))),
+        to: todayStr,
+      };
+    case "LAST_30_DAYS":
+      return {
+        from: formatYmdUtc(new Date(Date.UTC(y, m - 1, d - 29))),
+        to: todayStr,
+      };
+    case "THIS_MONTH":
+      return {
+        from: `${todayParts.year}-${todayParts.month}-01`,
+        to: todayStr,
+      };
+  }
+}

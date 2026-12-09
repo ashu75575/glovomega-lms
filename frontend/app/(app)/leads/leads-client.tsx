@@ -30,6 +30,8 @@ import {
 import {
   DEFAULT_BUSINESS_TIMEZONE,
   formatDateTimeInZone,
+  getDateRangePresetBounds,
+  type DateRangePreset,
 } from "@/lib/datetime";
 import { PageHeader } from "@/components/shared/page-header";
 import {
@@ -82,6 +84,7 @@ import {
 } from "@/components/ui/table";
 
 type ArchiveScope = "active" | "archived" | "all";
+type DateFilterOption = "" | DateRangePreset | "CUSTOM";
 type SortOption =
   | "createdAt_desc"
   | "createdAt_asc"
@@ -95,6 +98,9 @@ export function LeadsClient() {
   const [priorityFilter, setPriorityFilter] = useState<PriorityLevel | "">("");
   const [courseFilter, setCourseFilter] = useState("");
   const [sourceFilter, setSourceFilter] = useState("");
+  const [datePreset, setDatePreset] = useState<DateFilterOption>("");
+  const [customFrom, setCustomFrom] = useState("");
+  const [customTo, setCustomTo] = useState("");
   const [archiveScope, setArchiveScope] = useState<ArchiveScope>("active");
   const [sortBy, setSortBy] = useState<SortOption>("createdAt_desc");
   const [page, setPage] = useState(1);
@@ -159,7 +165,30 @@ export function LeadsClient() {
     }, 250);
   }
 
+  const dateBounds = useMemo(() => {
+    if (!datePreset) return { createdFrom: undefined, createdTo: undefined };
+    if (datePreset === "CUSTOM") {
+      return {
+        createdFrom: customFrom || undefined,
+        createdTo: customTo || undefined,
+      };
+    }
+    const { from, to } = getDateRangePresetBounds(datePreset);
+    return { createdFrom: from, createdTo: to };
+  }, [datePreset, customFrom, customTo]);
+
+  const dateRangeError =
+    dateBounds.createdFrom &&
+    dateBounds.createdTo &&
+    dateBounds.createdFrom > dateBounds.createdTo
+      ? "End date must be on or after start date."
+      : null;
+
   useEffect(() => {
+    if (dateRangeError) {
+      return;
+    }
+
     let active = true;
     fetchLeads({
       search: debouncedSearch,
@@ -168,6 +197,8 @@ export function LeadsClient() {
       courseId: courseFilter || undefined,
       sourceId: sourceFilter || undefined,
       archived: archiveScope,
+      createdFrom: dateBounds.createdFrom,
+      createdTo: dateBounds.createdTo,
       sort: sortBy,
       page,
       limit: 20,
@@ -198,6 +229,9 @@ export function LeadsClient() {
     courseFilter,
     sourceFilter,
     archiveScope,
+    dateBounds.createdFrom,
+    dateBounds.createdTo,
+    dateRangeError,
     sortBy,
     page,
     refreshNonce,
@@ -217,6 +251,9 @@ export function LeadsClient() {
           priorityFilter ||
           courseFilter ||
           sourceFilter ||
+          datePreset ||
+          customFrom ||
+          customTo ||
           archiveScope !== "active"
       ),
     [
@@ -225,6 +262,9 @@ export function LeadsClient() {
       priorityFilter,
       courseFilter,
       sourceFilter,
+      datePreset,
+      customFrom,
+      customTo,
       archiveScope,
     ]
   );
@@ -241,6 +281,9 @@ export function LeadsClient() {
     setPriorityFilter("");
     setCourseFilter("");
     setSourceFilter("");
+    setDatePreset("");
+    setCustomFrom("");
+    setCustomTo("");
     setArchiveScope("active");
     setSortBy("createdAt_desc");
     setPage(1);
@@ -459,6 +502,76 @@ export function LeadsClient() {
             </Select>
 
             <Select
+              value={datePreset || "ALL"}
+              onValueChange={(value) => {
+                const next = (value === "ALL" || !value ? "" : value) as DateFilterOption;
+                if (next === datePreset) return;
+                setDatePreset(next);
+                if (next !== "CUSTOM") {
+                  setCustomFrom("");
+                  setCustomTo("");
+                  setLoading(true);
+                  setPage(1);
+                } else {
+                  setErrorMessage(null);
+                }
+              }}
+            >
+              <SelectTrigger
+                aria-label="Filter by created date"
+                className="w-full lg:w-38"
+              >
+                <SelectValue placeholder="All dates" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="ALL">All dates</SelectItem>
+                  <SelectItem value="TODAY">Today</SelectItem>
+                  <SelectItem value="LAST_7_DAYS">Last 7 days</SelectItem>
+                  <SelectItem value="LAST_30_DAYS">Last 30 days</SelectItem>
+                  <SelectItem value="THIS_MONTH">This month</SelectItem>
+                  <SelectItem value="CUSTOM">Custom range</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+
+            {datePreset === "CUSTOM" && (
+              <div className="flex items-center gap-2 sm:col-span-2">
+                <Input
+                  type="date"
+                  aria-label="Created from date"
+                  value={customFrom}
+                  max={customTo || undefined}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    if (!next || !customTo || next <= customTo) {
+                      setLoading(true);
+                    }
+                    setCustomFrom(next);
+                    setPage(1);
+                  }}
+                  className="w-full lg:w-38"
+                />
+                <span className="text-xs text-muted-foreground">to</span>
+                <Input
+                  type="date"
+                  aria-label="Created to date"
+                  value={customTo}
+                  min={customFrom || undefined}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    if (!customFrom || !next || customFrom <= next) {
+                      setLoading(true);
+                    }
+                    setCustomTo(next);
+                    setPage(1);
+                  }}
+                  className="w-full lg:w-38"
+                />
+              </div>
+            )}
+
+            <Select
               value={archiveScope}
               onValueChange={(value) => {
                 const next = (value as ArchiveScope) ?? "active";
@@ -543,11 +656,11 @@ export function LeadsClient() {
             <Skeleton className="h-12 w-full" />
           </CardContent>
         </Card>
-      ) : errorMessage ? (
+      ) : dateRangeError || errorMessage ? (
         <div className="flex flex-col gap-3">
           <Alert variant="destructive">
             <AlertCircle />
-            <AlertDescription>{errorMessage}</AlertDescription>
+            <AlertDescription>{dateRangeError || errorMessage}</AlertDescription>
           </Alert>
           <div>
             <Button variant="outline" onClick={triggerReload}>

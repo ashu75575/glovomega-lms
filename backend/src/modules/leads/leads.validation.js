@@ -428,6 +428,28 @@ function validateChangeLeadStatus(body) {
   };
 }
 
+function parseDateQueryParam(rawValue, field, errors) {
+  if (typeof rawValue !== 'string' || !rawValue.trim()) {
+    return null;
+  }
+  const value = rawValue.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    errors.push({ field, message: `Invalid ${field} date (expected YYYY-MM-DD)` });
+    return null;
+  }
+  const [year, month, day] = value.split('-').map(Number);
+  const check = new Date(Date.UTC(year, month - 1, day));
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() + 1 !== month ||
+    check.getUTCDate() !== day
+  ) {
+    errors.push({ field, message: `Invalid ${field} calendar date` });
+    return null;
+  }
+  return value;
+}
+
 function validateListLeadsQuery(query) {
   const input = query && typeof query === 'object' ? query : {};
   const errors = [];
@@ -498,6 +520,15 @@ function validateListLeadsQuery(query) {
 
   const eligibleOnly = input.eligibleOnly === 'true';
 
+  const createdFrom = parseDateQueryParam(input.createdFrom, 'createdFrom', errors);
+  const createdTo = parseDateQueryParam(input.createdTo, 'createdTo', errors);
+  if (createdFrom && createdTo && createdFrom > createdTo) {
+    errors.push({
+      field: 'createdTo',
+      message: 'End date must be on or after start date',
+    });
+  }
+
   const allowedSorts = [
     'createdAt_desc',
     'createdAt_asc',
@@ -530,6 +561,8 @@ function validateListLeadsQuery(query) {
       sourceId,
       archiveScope,
       eligibleOnly,
+      createdFrom,
+      createdTo,
       sort,
       page,
       limit,
