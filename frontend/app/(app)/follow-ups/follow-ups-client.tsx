@@ -84,8 +84,8 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const VIEW_TABS: Array<{ value: FollowUpView; label: string }> = [
-  { value: "overdue", label: "Overdue" },
   { value: "today", label: "Today" },
+  { value: "overdue", label: "Overdue" },
   { value: "upcoming", label: "Upcoming" },
   { value: "completed", label: "Completed" },
   { value: "cancelled", label: "Cancelled" },
