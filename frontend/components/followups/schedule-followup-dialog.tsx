@@ -223,6 +223,10 @@ function ScheduleFollowUpDialogBody({
                 value={leadId}
                 onValueChange={(value) => setLeadId(value ?? "")}
                 disabled={submitting || loadingLeads || leads.length === 0}
+                items={leads.map((lead) => ({
+                  value: lead.id,
+                  label: `${lead.student.fullName} — ${lead.student.mobile}`,
+                }))}
               >
                 <SelectTrigger
                   id="followup-lead"
@@ -295,6 +299,7 @@ function ScheduleFollowUpDialogBody({
                   setMethod((value as CommunicationMethod) ?? "CALL")
                 }
                 disabled={submitting}
+                items={METHOD_OPTIONS}
               >
                 <SelectTrigger
                   id="followup-method"

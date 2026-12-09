@@ -159,6 +159,7 @@ function RescheduleFollowUpDialogBody({
               <FieldLabel htmlFor="reschedule-method">Method</FieldLabel>
               <Select
                 value={method}
+                items={METHOD_OPTIONS}
                 onValueChange={(value) =>
                   setMethod((value as CommunicationMethod) ?? "CALL")
                 }

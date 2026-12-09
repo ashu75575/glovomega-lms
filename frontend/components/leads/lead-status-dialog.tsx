@@ -187,6 +187,7 @@ function LeadStatusDialogBody({
             <FieldLabel htmlFor="lead-status-select">New status</FieldLabel>
             <Select
               value={nextStatus}
+              items={STATUS_OPTIONS}
               onValueChange={(value) =>
                 setNextStatus((value as LeadStatus) ?? lead.status)
               }

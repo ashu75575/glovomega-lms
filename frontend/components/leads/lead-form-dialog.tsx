@@ -417,6 +417,18 @@ function LeadFormDialogBody({
                 value={courseId}
                 onValueChange={(value) => setCourseId(value ?? "")}
                 disabled={submitting || loadingOptions}
+                items={[
+                  ...(editingLead?.course.courseId &&
+                  !courses.some((c) => c.id === editingLead.course.courseId)
+                    ? [
+                        {
+                          value: editingLead.course.courseId,
+                          label: `${editingLead.course.nameSnapshot} (Inactive)`,
+                        },
+                      ]
+                    : []),
+                  ...courses.map((c) => ({ value: c.id, label: c.name })),
+                ]}
               >
                 <SelectTrigger
                   id="lead-course"
@@ -458,6 +470,18 @@ function LeadFormDialogBody({
                 value={sourceId}
                 onValueChange={(value) => setSourceId(value ?? "")}
                 disabled={submitting || loadingOptions}
+                items={[
+                  ...(editingLead?.source.sourceId &&
+                  !sources.some((s) => s.id === editingLead.source.sourceId)
+                    ? [
+                        {
+                          value: editingLead.source.sourceId,
+                          label: `${editingLead.source.nameSnapshot} (Inactive)`,
+                        },
+                      ]
+                    : []),
+                  ...sources.map((s) => ({ value: s.id, label: s.name })),
+                ]}
               >
                 <SelectTrigger
                   id="lead-source"
@@ -501,6 +525,7 @@ function LeadFormDialogBody({
                   setPriority((value as PriorityLevel) ?? "MEDIUM")
                 }
                 disabled={submitting}
+                items={PRIORITY_OPTIONS}
               >
                 <SelectTrigger id="lead-priority" className="w-full">
                   <SelectValue />
@@ -640,6 +665,10 @@ function LeadFormDialogBody({
                     value={learningMode}
                     onValueChange={(value) => setLearningMode(value ?? "NONE")}
                     disabled={submitting}
+                    items={[
+                      { value: "NONE", label: "Not specified" },
+                      ...LEARNING_MODE_OPTIONS,
+                    ]}
                   >
                     <SelectTrigger id="lead-learning-mode" className="w-full">
                       <SelectValue placeholder="Not specified" />
