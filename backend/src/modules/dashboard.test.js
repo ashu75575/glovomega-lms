@@ -1,16 +1,18 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { env } = require('../../config/env');
-const { connectDatabase, disconnectDatabase, getDb } = require('../../config/db');
-const { validateDashboardQuery } = require('./dashboard.validation');
-const { getDashboardSummary } = require('./dashboard.service');
+const { env } = require('../config/env');
+const { connectDatabase, disconnectDatabase, getDb } = require('../config/db');
+const {
+  validateDashboardQuery,
+  getDashboardSummary,
+} = require('./dashboard');
 const {
   getLeadCatalogOptions,
   createLead,
   changeLeadStatus,
   deleteLead,
-} = require('../leads/leads.service');
-const { createFollowUp } = require('../followups/followups.service');
+} = require('./leads');
+const { createFollowUp } = require('./followups');
 
 test('validateDashboardQuery validates period values', () => {
   const def = validateDashboardQuery({});

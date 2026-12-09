@@ -1,10 +1,44 @@
-const { getDb } = require('../../config/db');
-const { LEAD_STATUS_LIST, FOLLOWUP_STATUS } = require('../../constants/domain');
+const express = require('express');
+const { ObjectId } = require('mongodb');
+const { getDb } = require('../config/db');
+const { LEAD_STATUS_LIST, FOLLOWUP_STATUS } = require('../constants/domain');
+const { requireAuth } = require('../middleware/requireAuth');
 const {
   getBusinessTimezone,
   getDayBoundsUtc,
   getDateRangeBoundsUtc,
-} = require('../../utils/timezone');
+} = require('../utils/timezone');
+
+// --- Validation ---
+
+const DASHBOARD_PERIODS = Object.freeze(['7d', '30d', 'this_month', 'all']);
+
+function validateDashboardQuery(query) {
+  const input = query && typeof query === 'object' ? query : {};
+  const rawPeriod =
+    typeof input.period === 'string' && input.period.trim()
+      ? input.period.trim().toLowerCase()
+      : '30d';
+
+  if (!DASHBOARD_PERIODS.includes(rawPeriod)) {
+    return {
+      data: null,
+      errors: [
+        {
+          field: 'period',
+          message: `Period must be one of: ${DASHBOARD_PERIODS.join(', ')}`,
+        },
+      ],
+    };
+  }
+
+  return {
+    data: { period: rawPeriod },
+    errors: null,
+  };
+}
+
+// --- Service ---
 
 const PERIOD_LABELS = {
   '7d': 'Last 7 days',
@@ -246,7 +280,6 @@ async function getDashboardSummary({ period = '30d' } = {}) {
     ]),
   ];
 
-  const { ObjectId } = require('mongodb');
   const relatedLeads =
     relatedLeadIds.length > 0
       ? await db
@@ -372,6 +405,37 @@ async function getDashboardSummary({ period = '30d' } = {}) {
   };
 }
 
+// --- Routes ---
+
+const router = express.Router();
+
+router.use(requireAuth);
+
+router.get('/', async (req, res, next) => {
+  try {
+    const { data, errors } = validateDashboardQuery(req.query);
+    if (errors) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid dashboard query parameters',
+        errors,
+      });
+    }
+
+    const summary = await getDashboardSummary(data);
+    return res.status(200).json({
+      success: true,
+      message: 'Dashboard summary fetched',
+      data: summary,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 module.exports = {
+  router,
+  DASHBOARD_PERIODS,
+  validateDashboardQuery,
   getDashboardSummary,
 };

@@ -1,23 +1,23 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { env } = require('../../config/env');
-const { connectDatabase, disconnectDatabase } = require('../../config/db');
-const { validateCreateManualActivity } = require('./activities.validation');
+const { env } = require('../config/env');
+const { connectDatabase, disconnectDatabase } = require('../config/db');
 const {
+  validateCreateManualActivity,
   listLeadActivities,
   recordManualActivity,
-} = require('./activities.service');
+} = require('./activities');
 const {
   getLeadCatalogOptions,
   createLead,
   updateLead,
   changeLeadStatus,
   deleteLead,
-} = require('../leads/leads.service');
+} = require('./leads');
 const {
   createFollowUp,
   completeFollowUp,
-} = require('../followups/followups.service');
+} = require('./followups');
 
 test('validateCreateManualActivity allows only manual communication types', () => {
   for (const type of ['CALL', 'WHATSAPP', 'EMAIL', 'MEETING', 'NOTE']) {

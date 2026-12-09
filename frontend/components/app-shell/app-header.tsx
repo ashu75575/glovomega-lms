@@ -25,9 +25,10 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
   const pathname = usePathname();
   const { operator, signOut, signingOut } = useOperatorSession();
   const pageTitle = getPageTitleForPath(pathname);
+  const isDashboard = pathname === "/dashboard";
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 sm:px-6">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 sm:px-6 lg:px-8">
       <div className="flex min-w-0 items-center gap-2.5">
         <Button
           type="button"
@@ -39,9 +40,11 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
         >
           <Menu />
         </Button>
-        <span className="truncate text-sm font-medium text-foreground">
-          {pageTitle}
-        </span>
+        {!isDashboard && (
+          <span className="truncate text-sm font-medium text-foreground">
+            {pageTitle}
+          </span>
+        )}
       </div>
 
       <div className="flex shrink-0 items-center gap-2">

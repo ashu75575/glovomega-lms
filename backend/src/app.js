@@ -6,11 +6,11 @@ const { env } = require('./config/env');
 const { pingDatabase } = require('./config/db');
 const { verifyCsrfOrigin } = require('./middleware/requireAuth');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
-const authRoutes = require('./modules/auth/auth.routes');
-const leadsRoutes = require('./modules/leads/leads.routes');
-const activitiesRoutes = require('./modules/activities/activities.routes');
-const followupsRoutes = require('./modules/followups/followups.routes');
-const dashboardRoutes = require('./modules/dashboard/dashboard.routes');
+const { router: authRoutes } = require('./modules/auth');
+const { router: leadsRoutes } = require('./modules/leads');
+const { router: activitiesRoutes } = require('./modules/activities');
+const { router: followupsRoutes } = require('./modules/followups');
+const { router: dashboardRoutes } = require('./modules/dashboard');
 
 function createApp() {
   const app = express();

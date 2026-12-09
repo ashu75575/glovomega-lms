@@ -1,18 +1,351 @@
+const express = require('express');
 const { ObjectId } = require('mongodb');
-const { getDb, runInTransaction } = require('../../config/db');
+const { getDb, runInTransaction } = require('../config/db');
 const {
+  FOLLOWUP_METHODS,
+  FOLLOWUP_VIEWS,
   TERMINAL_LEAD_STATUSES,
   FOLLOWUP_STATUS,
   SYSTEM_ACTIVITY_TYPES,
-} = require('../../constants/domain');
+} = require('../constants/domain');
+const { requireAuth } = require('../middleware/requireAuth');
 const {
   createHttpError,
   parseObjectId,
   escapeRegex,
   normalizeMobile,
-} = require('../../utils/http');
-const { getBusinessTimezone, getDayBoundsUtc } = require('../../utils/timezone');
-const { appendActivity } = require('../activities/activities.service');
+} = require('../utils/http');
+const { getBusinessTimezone, getDayBoundsUtc } = require('../utils/timezone');
+const { appendActivity } = require('./activities');
+
+// --- Validation ---
+
+function parseIsoDate(rawValue) {
+  if (typeof rawValue !== 'string' || !rawValue.trim()) {
+    return null;
+  }
+  const date = new Date(rawValue);
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+  return date;
+}
+
+function validateCreateFollowUp(body) {
+  const input = body && typeof body === 'object' ? body : {};
+  const errors = [];
+
+  const leadId = typeof input.leadId === 'string' ? input.leadId.trim() : '';
+  if (!ObjectId.isValid(leadId)) {
+    errors.push({ field: 'leadId', message: 'Select a valid student lead' });
+  }
+
+  const scheduledAt = parseIsoDate(input.scheduledAt);
+  if (!scheduledAt) {
+    errors.push({
+      field: 'scheduledAt',
+      message: 'Enter a valid scheduled date and time',
+    });
+  }
+
+  const communicationMethod =
+    typeof input.communicationMethod === 'string'
+      ? input.communicationMethod.trim().toUpperCase()
+      : '';
+  if (!FOLLOWUP_METHODS.includes(communicationMethod)) {
+    errors.push({
+      field: 'communicationMethod',
+      message: `Method must be one of: ${FOLLOWUP_METHODS.join(', ')}`,
+    });
+  }
+
+  const purpose = typeof input.purpose === 'string' ? input.purpose.trim() : '';
+  if (!purpose) {
+    errors.push({
+      field: 'purpose',
+      message: 'Follow-up purpose is required',
+    });
+  } else if (purpose.length > 500) {
+    errors.push({
+      field: 'purpose',
+      message: 'Purpose must be 500 characters or fewer',
+    });
+  }
+
+  if (errors.length > 0) {
+    return { data: null, errors };
+  }
+
+  return {
+    data: {
+      leadId,
+      scheduledAt,
+      communicationMethod,
+      purpose,
+    },
+    errors: null,
+  };
+}
+
+function validateUpdateFollowUp(body) {
+  const input = body && typeof body === 'object' ? body : {};
+  const errors = [];
+  const data = {};
+
+  if (input.scheduledAt !== undefined) {
+    const scheduledAt = parseIsoDate(input.scheduledAt);
+    if (!scheduledAt) {
+      errors.push({
+        field: 'scheduledAt',
+        message: 'Enter a valid scheduled date and time',
+      });
+    } else {
+      data.scheduledAt = scheduledAt;
+    }
+  }
+
+  if (input.communicationMethod !== undefined) {
+    const method =
+      typeof input.communicationMethod === 'string'
+        ? input.communicationMethod.trim().toUpperCase()
+        : '';
+    if (!FOLLOWUP_METHODS.includes(method)) {
+      errors.push({
+        field: 'communicationMethod',
+        message: `Method must be one of: ${FOLLOWUP_METHODS.join(', ')}`,
+      });
+    } else {
+      data.communicationMethod = method;
+    }
+  }
+
+  if (input.purpose !== undefined) {
+    const purpose =
+      typeof input.purpose === 'string' ? input.purpose.trim() : '';
+    if (!purpose) {
+      errors.push({
+        field: 'purpose',
+        message: 'Follow-up purpose cannot be empty',
+      });
+    } else if (purpose.length > 500) {
+      errors.push({
+        field: 'purpose',
+        message: 'Purpose must be 500 characters or fewer',
+      });
+    } else {
+      data.purpose = purpose;
+    }
+  }
+
+  if (Object.keys(data).length === 0 && errors.length === 0) {
+    errors.push({
+      field: 'body',
+      message: 'Provide at least one field to update',
+    });
+  }
+
+  if (errors.length > 0) {
+    return { data: null, errors };
+  }
+
+  return { data, errors: null };
+}
+
+function validateCompleteFollowUp(body) {
+  const input = body && typeof body === 'object' ? body : {};
+  const errors = [];
+
+  const outcome = typeof input.outcome === 'string' ? input.outcome.trim() : '';
+  if (!outcome) {
+    errors.push({
+      field: 'outcome',
+      message: 'Completion outcome is required',
+    });
+  } else if (outcome.length > 500) {
+    errors.push({
+      field: 'outcome',
+      message: 'Outcome must be 500 characters or fewer',
+    });
+  }
+
+  const completionRemarks =
+    typeof input.completionRemarks === 'string'
+      ? input.completionRemarks.trim()
+      : '';
+  if (completionRemarks.length > 1000) {
+    errors.push({
+      field: 'completionRemarks',
+      message: 'Completion remarks must be 1000 characters or fewer',
+    });
+  }
+
+  if (errors.length > 0) {
+    return { data: null, errors };
+  }
+
+  return {
+    data: {
+      outcome,
+      completionRemarks: completionRemarks || null,
+    },
+    errors: null,
+  };
+}
+
+function validateRescheduleFollowUp(body) {
+  const input = body && typeof body === 'object' ? body : {};
+  const errors = [];
+
+  const scheduledAt = parseIsoDate(input.scheduledAt);
+  if (!scheduledAt) {
+    errors.push({
+      field: 'scheduledAt',
+      message: 'Enter a valid rescheduled date and time',
+    });
+  }
+
+  let communicationMethod;
+  if (input.communicationMethod !== undefined) {
+    const method =
+      typeof input.communicationMethod === 'string'
+        ? input.communicationMethod.trim().toUpperCase()
+        : '';
+    if (!FOLLOWUP_METHODS.includes(method)) {
+      errors.push({
+        field: 'communicationMethod',
+        message: `Method must be one of: ${FOLLOWUP_METHODS.join(', ')}`,
+      });
+    } else {
+      communicationMethod = method;
+    }
+  }
+
+  let purpose;
+  if (input.purpose !== undefined) {
+    const trimmed =
+      typeof input.purpose === 'string' ? input.purpose.trim() : '';
+    if (!trimmed) {
+      errors.push({
+        field: 'purpose',
+        message: 'Purpose cannot be empty',
+      });
+    } else if (trimmed.length > 500) {
+      errors.push({
+        field: 'purpose',
+        message: 'Purpose must be 500 characters or fewer',
+      });
+    } else {
+      purpose = trimmed;
+    }
+  }
+
+  const reason = typeof input.reason === 'string' ? input.reason.trim() : '';
+  if (reason.length > 500) {
+    errors.push({
+      field: 'reason',
+      message: 'Reschedule reason must be 500 characters or fewer',
+    });
+  }
+
+  if (errors.length > 0) {
+    return { data: null, errors };
+  }
+
+  return {
+    data: {
+      scheduledAt,
+      communicationMethod,
+      purpose,
+      reason: reason || null,
+    },
+    errors: null,
+  };
+}
+
+function validateCancelFollowUp(body) {
+  const input = body && typeof body === 'object' ? body : {};
+  const errors = [];
+
+  const reason = typeof input.reason === 'string' ? input.reason.trim() : '';
+  if (reason.length > 500) {
+    errors.push({
+      field: 'reason',
+      message: 'Cancellation reason must be 500 characters or fewer',
+    });
+  }
+
+  if (errors.length > 0) {
+    return { data: null, errors };
+  }
+
+  return {
+    data: { reason: reason || null },
+    errors: null,
+  };
+}
+
+function validateListFollowUpsQuery(query) {
+  const input = query && typeof query === 'object' ? query : {};
+  const errors = [];
+
+  const rawView =
+    typeof input.view === 'string' ? input.view.trim().toLowerCase() : 'today';
+  const view = FOLLOWUP_VIEWS.includes(rawView) ? rawView : 'today';
+
+  let method = null;
+  if (typeof input.method === 'string' && input.method.trim()) {
+    const upper = input.method.trim().toUpperCase();
+    if (!FOLLOWUP_METHODS.includes(upper)) {
+      errors.push({
+        field: 'method',
+        message: `Method filter must be one of: ${FOLLOWUP_METHODS.join(', ')}`,
+      });
+    } else {
+      method = upper;
+    }
+  }
+
+  let leadId = null;
+  if (typeof input.leadId === 'string' && input.leadId.trim()) {
+    if (!ObjectId.isValid(input.leadId.trim())) {
+      errors.push({ field: 'leadId', message: 'Invalid leadId filter' });
+    } else {
+      leadId = input.leadId.trim();
+    }
+  }
+
+  const search = typeof input.search === 'string' ? input.search.trim() : '';
+  const pageRaw = Number(input.page ?? 1);
+  const limitRaw = Number(input.limit ?? 20);
+  const page = Number.isInteger(pageRaw) && pageRaw >= 1 ? pageRaw : 1;
+  const limit =
+    Number.isInteger(limitRaw) && limitRaw >= 1 && limitRaw <= 100
+      ? limitRaw
+      : 20;
+
+  const allowedSorts = ['scheduledAt_asc', 'scheduledAt_desc', 'updatedAt_desc'];
+  const rawSort = typeof input.sort === 'string' ? input.sort.trim() : '';
+  const sort = allowedSorts.includes(rawSort) ? rawSort : null;
+
+  if (errors.length > 0) {
+    return { data: null, errors };
+  }
+
+  return {
+    data: {
+      view,
+      method,
+      leadId,
+      search,
+      page,
+      limit,
+      sort,
+    },
+    errors: null,
+  };
+}
+
+// --- Service ---
 
 function assertLeadEligibleForActiveFollowUp(lead) {
   if (!lead) {
@@ -666,7 +999,190 @@ async function rescheduleFollowUp({
   return serializeFollowUp(replacement, leadMap, new Date());
 }
 
+// --- Routes ---
+
+const router = express.Router();
+
+router.use(requireAuth);
+
+router.get('/', async (req, res, next) => {
+  try {
+    const { data, errors } = validateListFollowUpsQuery(req.query);
+    if (errors) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid follow-up query parameters',
+        errors,
+      });
+    }
+
+    const result = await listFollowUps(data);
+    return res.status(200).json({
+      success: true,
+      message: 'Follow-ups fetched',
+      data: result,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/:id', async (req, res, next) => {
+  try {
+    const followUp = await getFollowUpById(req.params.id);
+    return res.status(200).json({
+      success: true,
+      message: 'Follow-up fetched',
+      data: { followUp },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/', async (req, res, next) => {
+  try {
+    const { data, errors } = validateCreateFollowUp(req.body);
+    if (errors) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid follow-up input',
+        errors,
+      });
+    }
+
+    const followUp = await createFollowUp({
+      ...data,
+      actorId: req.operator.id,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: 'Follow-up scheduled',
+      data: { followUp },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.patch('/:id', async (req, res, next) => {
+  try {
+    const { data, errors } = validateUpdateFollowUp(req.body);
+    if (errors) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid follow-up update input',
+        errors,
+      });
+    }
+
+    const followUp = await updateFollowUp({
+      id: req.params.id,
+      updates: data,
+      actorId: req.operator.id,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Follow-up updated',
+      data: { followUp },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/:id/complete', async (req, res, next) => {
+  try {
+    const { data, errors } = validateCompleteFollowUp(req.body);
+    if (errors) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid follow-up completion input',
+        errors,
+      });
+    }
+
+    const followUp = await completeFollowUp({
+      id: req.params.id,
+      outcome: data.outcome,
+      completionRemarks: data.completionRemarks,
+      actorId: req.operator.id,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Follow-up marked as completed',
+      data: { followUp },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/:id/reschedule', async (req, res, next) => {
+  try {
+    const { data, errors } = validateRescheduleFollowUp(req.body);
+    if (errors) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid follow-up reschedule input',
+        errors,
+      });
+    }
+
+    const followUp = await rescheduleFollowUp({
+      id: req.params.id,
+      ...data,
+      actorId: req.operator.id,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: 'Follow-up rescheduled',
+      data: { followUp },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/:id/cancel', async (req, res, next) => {
+  try {
+    const { data, errors } = validateCancelFollowUp(req.body);
+    if (errors) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid follow-up cancellation input',
+        errors,
+      });
+    }
+
+    const followUp = await cancelFollowUp({
+      id: req.params.id,
+      reason: data.reason,
+      actorId: req.operator.id,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Follow-up cancelled',
+      data: { followUp },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 module.exports = {
+  router,
+  validateCreateFollowUp,
+  validateUpdateFollowUp,
+  validateCompleteFollowUp,
+  validateRescheduleFollowUp,
+  validateCancelFollowUp,
+  validateListFollowUpsQuery,
   listFollowUps,
   getFollowUpById,
   createFollowUp,

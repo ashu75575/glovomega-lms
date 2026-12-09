@@ -11,7 +11,7 @@ const {
 } = require('../constants/domain');
 const { normalizeMobile } = require('../utils/http');
 const { getBusinessTimezone, getDayBoundsUtc } = require('../utils/timezone');
-const { ensureDefaultCatalog } = require('../modules/leads/leads.service');
+const { ensureDefaultCatalog } = require('../modules/leads');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;

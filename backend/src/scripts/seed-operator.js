@@ -4,7 +4,7 @@ const {
   disconnectDatabase,
   getDb,
 } = require('../config/db');
-const { hashPassword } = require('../modules/auth/auth.service');
+const { hashPassword } = require('../modules/auth');
 
 async function seedOperator() {
   const email = (process.env.OPERATOR_EMAIL || '').trim().toLowerCase();

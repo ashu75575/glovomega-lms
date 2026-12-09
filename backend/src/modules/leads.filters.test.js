@@ -1,10 +1,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { env } = require('../../config/env');
-const { connectDatabase, disconnectDatabase, getDb } = require('../../config/db');
-const { validateListLeadsQuery } = require('./leads.validation');
-const { getLeadCatalogOptions, listLeads } = require('./leads.service');
-const { getDateRangeBoundsUtc } = require('../../utils/timezone');
+const { env } = require('../config/env');
+const { connectDatabase, disconnectDatabase, getDb } = require('../config/db');
+const {
+  validateListLeadsQuery,
+  getLeadCatalogOptions,
+  listLeads,
+} = require('./leads');
+const { getDateRangeBoundsUtc } = require('../utils/timezone');
 
 test('validateListLeadsQuery validates date range params', () => {
   const valid = validateListLeadsQuery({
