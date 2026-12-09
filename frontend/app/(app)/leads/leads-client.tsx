@@ -15,6 +15,7 @@ import {
   Trash2,
   UserPlus,
   Users,
+  X,
 } from "lucide-react";
 import { ApiError } from "@/lib/api";
 import {
@@ -392,7 +393,7 @@ export function LeadsClient() {
         </Alert>
       )}
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="grid flex-1 gap-2.5 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
             <div className="relative w-full lg:w-64">
@@ -403,12 +404,31 @@ export function LeadsClient() {
                 placeholder="Search name, mobile, or email"
                 value={searchInput}
                 onChange={(e) => handleSearchChange(e.target.value)}
-                className="pl-8"
+                className="pr-8 pl-8"
               />
+              {searchInput && (
+                <button
+                  type="button"
+                  onClick={() => handleSearchChange("")}
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded-sm p-0.5 text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <X className="size-3.5" />
+                </button>
+              )}
             </div>
 
             <Select
               value={statusFilter || "ALL"}
+              items={[
+                { value: "ALL", label: "All statuses" },
+                { value: "NEW", label: "New" },
+                { value: "CONTACTED", label: "Contacted" },
+                { value: "INTERESTED", label: "Interested" },
+                { value: "FOLLOW_UP", label: "Follow-up" },
+                { value: "CONVERTED", label: "Converted" },
+                { value: "LOST", label: "Lost" },
+              ]}
               onValueChange={(value) => {
                 const next =
                   value === "ALL" || !value ? "" : (value as LeadStatus);
@@ -439,6 +459,12 @@ export function LeadsClient() {
 
             <Select
               value={priorityFilter || "ALL"}
+              items={[
+                { value: "ALL", label: "All priorities" },
+                { value: "HIGH", label: "High" },
+                { value: "MEDIUM", label: "Medium" },
+                { value: "LOW", label: "Low" },
+              ]}
               onValueChange={(value) => {
                 const next =
                   value === "ALL" || !value ? "" : (value as PriorityLevel);
@@ -473,6 +499,10 @@ export function LeadsClient() {
                 setCourseFilter(next);
                 setPage(1);
               }}
+              items={[
+                { value: "ALL", label: "All courses" },
+                ...courses.map((c) => ({ value: c.id, label: c.name })),
+              ]}
             >
               <SelectTrigger
                 aria-label="Filter by course"
@@ -501,6 +531,10 @@ export function LeadsClient() {
                 setSourceFilter(next);
                 setPage(1);
               }}
+              items={[
+                { value: "ALL", label: "All sources" },
+                ...sources.map((s) => ({ value: s.id, label: s.name })),
+              ]}
             >
               <SelectTrigger
                 aria-label="Filter by source"
@@ -522,6 +556,14 @@ export function LeadsClient() {
 
             <Select
               value={datePreset || "ALL"}
+              items={[
+                { value: "ALL", label: "All dates" },
+                { value: "TODAY", label: "Today" },
+                { value: "LAST_7_DAYS", label: "Last 7 days" },
+                { value: "LAST_30_DAYS", label: "Last 30 days" },
+                { value: "THIS_MONTH", label: "This month" },
+                { value: "CUSTOM", label: "Custom range" },
+              ]}
               onValueChange={(value) => {
                 const next = (value === "ALL" || !value ? "" : value) as DateFilterOption;
                 if (next === datePreset) return;
@@ -592,6 +634,11 @@ export function LeadsClient() {
 
             <Select
               value={archiveScope}
+              items={[
+                { value: "active", label: "Active" },
+                { value: "archived", label: "Archived" },
+                { value: "all", label: "All leads" },
+              ]}
               onValueChange={(value) => {
                 const next = (value as ArchiveScope) ?? "active";
                 if (next === archiveScope) return;
@@ -617,6 +664,12 @@ export function LeadsClient() {
 
             <Select
               value={sortBy}
+              items={[
+                { value: "createdAt_desc", label: "Newest first" },
+                { value: "createdAt_asc", label: "Oldest first" },
+                { value: "updatedAt_desc", label: "Recently updated" },
+                { value: "name_asc", label: "Name A–Z" },
+              ]}
               onValueChange={(value) => {
                 const next = (value as SortOption) ?? "createdAt_desc";
                 if (next === sortBy) return;
@@ -830,18 +883,24 @@ export function LeadsClient() {
 
           <Card className="hidden md:block">
             <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="pl-4">Student</TableHead>
-                    <TableHead>Course &amp; Source</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Priority</TableHead>
-                    <TableHead>Next follow-up</TableHead>
-                    <TableHead>Created</TableHead>
-                    <TableHead className="pr-4 text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
+              <div
+                tabIndex={0}
+                role="region"
+                aria-label="Student leads table"
+                className="max-h-[70vh] overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Table>
+                  <TableHeader className="sticky top-0 z-10 bg-card/95 backdrop-blur-xs">
+                    <TableRow>
+                      <TableHead className="pl-4">Student</TableHead>
+                      <TableHead>Course &amp; Source</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Priority</TableHead>
+                      <TableHead>Next follow-up</TableHead>
+                      <TableHead>Created</TableHead>
+                      <TableHead className="pr-4 text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
                 <TableBody>
                   {leads.map((lead) => (
                     <TableRow key={lead.id}>
@@ -980,8 +1039,9 @@ export function LeadsClient() {
                       </TableCell>
                     </TableRow>
                   ))}
-                </TableBody>
-              </Table>
+                  </TableBody>
+                </Table>
+              </div>
             </CardContent>
           </Card>
 

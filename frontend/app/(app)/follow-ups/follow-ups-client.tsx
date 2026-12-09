@@ -19,6 +19,7 @@ import {
   Pencil,
   RefreshCw,
   Search,
+  X,
   XCircle,
 } from "lucide-react";
 import {
@@ -307,34 +308,32 @@ function FollowUpsWorkspace() {
       )}
 
       <div className="flex flex-col gap-4">
-        <div className="overflow-x-auto pb-1">
-          <Tabs value={view} onValueChange={handleViewChange}>
-            <TabsList className="h-auto flex-wrap justify-start gap-1">
-              {VIEW_TABS.map((tab) => {
-                const count = counts[tab.value as keyof FollowUpCounts] ?? 0;
-                const isOverdueWithItems =
-                  tab.value === "overdue" && count > 0;
-                return (
-                  <TabsTrigger
-                    key={tab.value}
-                    value={tab.value}
-                    className="min-h-9 gap-2 px-3"
+        <Tabs value={view} onValueChange={handleViewChange}>
+          <TabsList className="w-full flex-wrap justify-start gap-1 sm:w-fit">
+            {VIEW_TABS.map((tab) => {
+              const count = counts[tab.value as keyof FollowUpCounts] ?? 0;
+              const isOverdueWithItems =
+                tab.value === "overdue" && count > 0;
+              return (
+                <TabsTrigger
+                  key={tab.value}
+                  value={tab.value}
+                  className="h-9 flex-initial gap-2 px-3"
+                >
+                  <span>{tab.label}</span>
+                  <Badge
+                    variant={isOverdueWithItems ? "destructive" : "secondary"}
+                    className="font-mono tabular-nums"
                   >
-                    <span>{tab.label}</span>
-                    <Badge
-                      variant={isOverdueWithItems ? "destructive" : "secondary"}
-                      className="font-mono tabular-nums"
-                    >
-                      {count}
-                    </Badge>
-                  </TabsTrigger>
-                );
-              })}
-            </TabsList>
-          </Tabs>
-        </div>
+                    {count}
+                  </Badge>
+                </TabsTrigger>
+              );
+            })}
+          </TabsList>
+        </Tabs>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative w-full sm:max-w-xs">
               <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -344,12 +343,29 @@ function FollowUpsWorkspace() {
                 placeholder="Search student or mobile"
                 value={searchInput}
                 onChange={(e) => handleSearchChange(e.target.value)}
-                className="pl-8"
+                className="pr-8 pl-8"
               />
+              {searchInput && (
+                <button
+                  type="button"
+                  onClick={() => handleSearchChange("")}
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded-sm p-0.5 text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <X className="size-3.5" />
+                </button>
+              )}
             </div>
 
             <Select
               value={methodFilter || "ALL"}
+              items={[
+                { value: "ALL", label: "All methods" },
+                { value: "CALL", label: "Call" },
+                { value: "WHATSAPP", label: "WhatsApp" },
+                { value: "EMAIL", label: "Email" },
+                { value: "MEETING", label: "Meeting" },
+              ]}
               onValueChange={(value) => {
                 const next =
                   value === "ALL" || !value
@@ -572,17 +588,23 @@ function FollowUpsWorkspace() {
 
           <Card className="hidden md:block">
             <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="pl-4">Student</TableHead>
-                    <TableHead>Scheduled</TableHead>
-                    <TableHead>Method</TableHead>
-                    <TableHead>Purpose / Outcome</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="pr-4 text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
+              <div
+                tabIndex={0}
+                role="region"
+                aria-label="Follow-ups table"
+                className="max-h-[70vh] overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Table>
+                  <TableHeader className="sticky top-0 z-10 bg-card/95 backdrop-blur-xs">
+                    <TableRow>
+                      <TableHead className="pl-4">Student</TableHead>
+                      <TableHead>Scheduled</TableHead>
+                      <TableHead>Method</TableHead>
+                      <TableHead>Purpose / Outcome</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="pr-4 text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
                 <TableBody>
                   {items.map((item) => {
                     const isPending = item.status === "PENDING";
@@ -714,8 +736,9 @@ function FollowUpsWorkspace() {
                       </TableRow>
                     );
                   })}
-                </TableBody>
-              </Table>
+                  </TableBody>
+                </Table>
+              </div>
             </CardContent>
           </Card>
 

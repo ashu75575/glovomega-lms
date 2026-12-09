@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, LogOut, CalendarPlus, ChevronDown } from "lucide-react";
+import { Menu, LogOut, CalendarPlus, ChevronDown, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useOperatorSession } from "@/components/auth/operator-session-provider";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { getPageTitleForPath } from "./nav-items";
 
 interface AppHeaderProps {
@@ -26,7 +27,7 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
   const pageTitle = getPageTitleForPath(pathname);
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-card/95 px-4 backdrop-blur-xs sm:px-6">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/90 px-4 backdrop-blur-sm sm:px-6">
       <div className="flex min-w-0 items-center gap-2.5">
         <Button
           type="button"
@@ -55,6 +56,8 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
           Schedule follow-up
         </Button>
 
+        <ThemeToggle />
+
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
@@ -66,7 +69,7 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
               />
             }
           >
-            <span className="flex size-6 items-center justify-center rounded-full bg-secondary text-xs font-medium text-secondary-foreground">
+            <span className="flex size-6 items-center justify-center rounded-full bg-primary/15 text-xs font-medium text-primary ring-1 ring-primary/25">
               {operator.name.slice(0, 1).toUpperCase()}
             </span>
             <span className="hidden max-w-36 truncate text-foreground sm:inline">
@@ -87,6 +90,10 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
+              <DropdownMenuItem render={<Link href="/settings" />}>
+                <Settings />
+                <span>Settings</span>
+              </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={signOut}
                 disabled={signingOut}

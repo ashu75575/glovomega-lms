@@ -2,12 +2,14 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Lock, AlertCircle, Loader2 } from "lucide-react";
+import { motion } from "framer-motion";
+import { Eye, EyeOff, ShieldCheck, AlertCircle, Loader2 } from "lucide-react";
 import {
   ApiError,
   fetchCurrentOperator,
   loginOperator,
 } from "@/lib/api";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -82,7 +84,7 @@ export default function LoginPage() {
 
   if (checkingSession) {
     return (
-      <main className="flex min-h-screen items-center justify-center p-4">
+      <main className="flex min-h-screen items-center justify-center bg-background p-4">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" />
           <span>Checking session</span>
@@ -92,16 +94,29 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-background p-4 sm:p-6">
-      <div className="flex w-full max-w-sm flex-col gap-6">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-            <Lock className="size-4 text-muted-foreground" />
-            <span>Glovomega LMS</span>
+    <main className="relative flex min-h-screen flex-col items-center justify-center bg-background p-4 sm:p-6">
+      <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
+        <ThemeToggle />
+      </div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: "easeOut" }}
+        className="flex w-full max-w-sm flex-col gap-6"
+      >
+        <div className="flex items-center gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+            <ShieldCheck className="size-5" />
+          </span>
+          <div className="flex flex-col gap-0.5">
+            <span className="text-base font-semibold tracking-tight text-foreground">
+              Glovomega LMS
+            </span>
+            <span className="text-xs text-muted-foreground">
+              Admissions &amp; enquiry workspace
+            </span>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Admissions &amp; enquiry workspace
-          </p>
         </div>
 
         <Card>
@@ -118,27 +133,28 @@ export default function LoginPage() {
             <CardContent className="flex flex-col gap-4">
               {errorMessage && (
                 <Alert variant="destructive">
-                  <AlertCircle className="size-4" />
+                  <AlertCircle />
                   <AlertDescription>{errorMessage}</AlertDescription>
                 </Alert>
               )}
 
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-2">
                 <Label htmlFor="email">Email</Label>
                 <Input
                   id="email"
                   name="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="operator@institute.example"
+                  placeholder="operator@glovomega.edu"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   disabled={submitting}
+                  className="h-10"
                   required
                 />
               </div>
 
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-2">
                 <Label htmlFor="password">Password</Label>
                 <div className="relative">
                   <Input
@@ -146,50 +162,47 @@ export default function LoginPage() {
                     name="password"
                     type={showPassword ? "text" : "password"}
                     autoComplete="current-password"
+                    placeholder="Enter password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     disabled={submitting}
-                    className="pr-10"
+                    className="h-10 pr-10"
                     required
                   />
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-sm"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={
-                      showPassword ? "Hide password" : "Show password"
-                    }
-                    className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground"
                   >
-                    {showPassword ? (
-                      <EyeOff className="size-4" />
-                    ) : (
-                      <Eye className="size-4" />
-                    )}
-                  </button>
+                    {showPassword ? <EyeOff /> : <Eye />}
+                  </Button>
                 </div>
               </div>
             </CardContent>
 
-            <CardFooter className="pt-2">
+            <CardFooter className="mt-4">
               <Button
                 type="submit"
+                size="lg"
                 className="w-full"
                 disabled={submitting}
               >
-                {submitting && (
-                  <Loader2 className="animate-spin" data-icon="inline-start" />
+                {submitting ? (
+                  <>
+                    <Loader2 className="animate-spin" data-icon="inline-start" />
+                    Signing in
+                  </>
+                ) : (
+                  "Sign in"
                 )}
-                {submitting ? "Signing in" : "Sign in"}
               </Button>
             </CardFooter>
           </form>
         </Card>
-
-        <p className="text-center text-xs text-muted-foreground">
-          Single-operator access only. Contact your administrator for account
-          provisioning.
-        </p>
-      </div>
+      </motion.div>
     </main>
   );
 }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
 import { PanelLeftClose, PanelLeftOpen, LogOut, ShieldCheck } from "lucide-react";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
@@ -42,9 +43,9 @@ export function AppSidebar({
           <Link
             href="/dashboard"
             onClick={onNavigate}
-            className="flex min-w-0 items-center gap-2.5 rounded-md px-1.5 py-1 text-sm font-semibold tracking-tight text-sidebar-foreground outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+            className="flex min-w-0 items-center gap-2.5 rounded-lg px-1.5 py-1 text-sm font-semibold tracking-tight text-sidebar-foreground outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
           >
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
               <ShieldCheck className="size-4" />
             </span>
             <span className="truncate">Glovomega LMS</span>
@@ -89,17 +90,27 @@ export function AppSidebar({
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+                "relative flex items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
                 mobile ? "min-h-11" : "h-9",
                 collapsed && !mobile && "justify-center px-0",
                 active
-                  ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
-                  : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
+                  ? "font-medium text-sidebar-accent-foreground"
+                  : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
               )}
             >
-              <Icon className="size-4 shrink-0" />
+              {active && (
+                <motion.span
+                  layoutId={
+                    mobile ? "sidebar-active-mobile" : "sidebar-active-desktop"
+                  }
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  className="absolute inset-0 rounded-lg bg-sidebar-accent ring-1 ring-sidebar-border"
+                  aria-hidden="true"
+                />
+              )}
+              <Icon className="relative z-10 size-4 shrink-0" />
               {(!collapsed || mobile) && (
-                <span className="truncate">{item.label}</span>
+                <span className="relative z-10 truncate">{item.label}</span>
               )}
             </Link>
           );
@@ -121,7 +132,7 @@ export function AppSidebar({
 
       <div className="flex flex-col gap-2 p-3">
         {(!collapsed || mobile) && (
-          <div className="flex flex-col px-2 py-1">
+          <div className="flex flex-col rounded-lg bg-sidebar-accent/40 px-2.5 py-2">
             <span className="truncate text-xs font-medium text-sidebar-foreground">
               {operator.name}
             </span>

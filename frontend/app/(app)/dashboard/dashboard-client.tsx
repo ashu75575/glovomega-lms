@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   AlertCircle,
   ArrowRight,
@@ -57,6 +58,13 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 
+const PERIOD_OPTIONS: Array<{ value: DashboardPeriod; label: string }> = [
+  { value: "7d", label: "Last 7 days" },
+  { value: "30d", label: "Last 30 days" },
+  { value: "this_month", label: "This month" },
+  { value: "all", label: "All time" },
+];
+
 const STATUS_BAR_SEGMENTS: Array<{
   status: LeadStatus;
   label: string;
@@ -66,9 +74,12 @@ const STATUS_BAR_SEGMENTS: Array<{
   { status: "CONTACTED", label: "Contacted", colorClass: "bg-indigo-500" },
   { status: "INTERESTED", label: "Interested", colorClass: "bg-amber-500" },
   { status: "FOLLOW_UP", label: "Follow-up", colorClass: "bg-violet-500" },
-  { status: "CONVERTED", label: "Converted", colorClass: "bg-emerald-600" },
+  { status: "CONVERTED", label: "Converted", colorClass: "bg-emerald-500" },
   { status: "LOST", label: "Lost", colorClass: "bg-rose-500" },
 ];
+
+const KPI_LINK_CLASS =
+  "group rounded-xl border border-border bg-card p-4 transition-[transform,background-color,border-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-foreground/20 hover:bg-accent/35 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export function DashboardClient() {
   const [period, setPeriod] = useState<DashboardPeriod>("30d");
@@ -117,6 +128,7 @@ export function DashboardClient() {
           <div className="flex flex-wrap items-center gap-2">
             <Select
               value={period}
+              items={PERIOD_OPTIONS}
               onValueChange={(value) => {
                 const next = (value || "30d") as DashboardPeriod;
                 if (next === period) return;
@@ -124,18 +136,16 @@ export function DashboardClient() {
                 setPeriod(next);
               }}
             >
-              <SelectTrigger
-                aria-label="Analytics period"
-                className="w-36"
-              >
+              <SelectTrigger aria-label="Analytics period" className="w-36">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  <SelectItem value="7d">Last 7 days</SelectItem>
-                  <SelectItem value="30d">Last 30 days</SelectItem>
-                  <SelectItem value="this_month">This month</SelectItem>
-                  <SelectItem value="all">All time</SelectItem>
+                  {PERIOD_OPTIONS.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </SelectItem>
+                  ))}
                 </SelectGroup>
               </SelectContent>
             </Select>
@@ -160,20 +170,20 @@ export function DashboardClient() {
       />
 
       {loading ? (
-        <div className="flex flex-col gap-4">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-24 w-full rounded-lg" />
-            ))}
-          </div>
+        <div className="flex flex-col gap-5">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-24 w-full rounded-lg" />
+              <Skeleton key={i} className="h-24 w-full rounded-xl" />
+            ))}
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-24 w-full rounded-xl" />
             ))}
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
-            <Skeleton className="h-64 w-full rounded-lg" />
-            <Skeleton className="h-64 w-full rounded-lg" />
+            <Skeleton className="h-64 w-full rounded-xl" />
+            <Skeleton className="h-64 w-full rounded-xl" />
           </div>
         </div>
       ) : errorMessage || !data ? (
@@ -191,118 +201,35 @@ export function DashboardClient() {
           </div>
         </div>
       ) : (
-        <>
-          {/* Lifetime Active Lead Pipeline */}
-          <section aria-label="Active lead pipeline" className="flex flex-col gap-2.5">
+        <motion.div
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.18, ease: "easeOut" }}
+          className="flex flex-col gap-6"
+        >
+          {/* Live Follow-up Queue first for daily operational priority */}
+          <section aria-label="Follow-up queue" className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                Active pipeline (lifetime)
+              <h2 className="text-sm font-medium text-foreground">
+                Follow-up queue (live)
               </h2>
-              {data.lifetime.totalArchived > 0 && (
-                <span className="text-xs text-muted-foreground">
-                  {data.lifetime.totalArchived} archived excluded
-                </span>
-              )}
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               <Link
-                href="/leads"
-                className="rounded-lg border border-border bg-card p-4 transition-colors hover:bg-muted/40"
+                href="/follow-ups"
+                className="text-xs text-muted-foreground transition-colors hover:text-foreground"
               >
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>Total active leads</span>
-                  <Users className="size-4" />
-                </div>
-                <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
-                  {data.lifetime.totalActive}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {data.lifetime.conversion.openCount} open in pipeline
-                </p>
-              </Link>
-
-              <Link
-                href="/leads?status=NEW"
-                className="rounded-lg border border-border bg-card p-4 transition-colors hover:bg-muted/40"
-              >
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>New leads</span>
-                  <UserPlus className="size-4 text-sky-600" />
-                </div>
-                <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
-                  {data.lifetime.byStatus.NEW}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Awaiting first contact
-                </p>
-              </Link>
-
-              <Link
-                href="/leads?status=INTERESTED"
-                className="rounded-lg border border-border bg-card p-4 transition-colors hover:bg-muted/40"
-              >
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>Interested leads</span>
-                  <TrendingUp className="size-4 text-amber-600" />
-                </div>
-                <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
-                  {data.lifetime.byStatus.INTERESTED}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {data.lifetime.byStatus.FOLLOW_UP} in follow-up stage
-                </p>
-              </Link>
-
-              <Link
-                href="/leads?status=CONVERTED"
-                className="rounded-lg border border-border bg-card p-4 transition-colors hover:bg-muted/40"
-              >
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>Converted leads</span>
-                  <UserCheck className="size-4 text-emerald-600" />
-                </div>
-                <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
-                  {data.lifetime.byStatus.CONVERTED}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {data.lifetime.conversion.conversionRate}% of active leads
-                </p>
-              </Link>
-
-              <Link
-                href="/leads?status=LOST"
-                className="rounded-lg border border-border bg-card p-4 transition-colors hover:bg-muted/40"
-              >
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>Lost leads</span>
-                  <XCircle className="size-4 text-rose-600" />
-                </div>
-                <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
-                  {data.lifetime.byStatus.LOST}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {data.lifetime.conversion.lossRate}% loss rate
-                </p>
+                Open workspace →
               </Link>
             </div>
-          </section>
-
-          {/* Live Follow-up Queue */}
-          <section aria-label="Follow-up queue" className="flex flex-col gap-2.5">
-            <h2 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Follow-up queue (live)
-            </h2>
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Link
-                href="/follow-ups?view=all"
-                className="rounded-lg border border-border bg-card p-4 transition-colors hover:bg-muted/40"
-              >
+              <Link href="/follow-ups?view=all" className={KPI_LINK_CLASS}>
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>Pending follow-ups</span>
                   {data.followUps.overdue > 0 && (
-                    <Badge variant="destructive" className="font-mono tabular-nums">
+                    <Badge
+                      variant="destructive"
+                      className="font-mono tabular-nums"
+                    >
                       {data.followUps.overdue} overdue
                     </Badge>
                   )}
@@ -315,13 +242,10 @@ export function DashboardClient() {
                 </p>
               </Link>
 
-              <Link
-                href="/follow-ups?view=overdue"
-                className="rounded-lg border border-border bg-card p-4 transition-colors hover:bg-muted/40"
-              >
+              <Link href="/follow-ups?view=overdue" className={KPI_LINK_CLASS}>
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>Overdue</span>
-                  <CalendarClock className="size-4 text-rose-600" />
+                  <CalendarClock className="size-4 text-status-danger-fg" />
                 </div>
                 <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
                   {data.followUps.overdue}
@@ -331,13 +255,10 @@ export function DashboardClient() {
                 </p>
               </Link>
 
-              <Link
-                href="/follow-ups?view=today"
-                className="rounded-lg border border-border bg-card p-4 transition-colors hover:bg-muted/40"
-              >
+              <Link href="/follow-ups?view=today" className={KPI_LINK_CLASS}>
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>Due today</span>
-                  <CalendarClock className="size-4 text-amber-600" />
+                  <CalendarClock className="size-4 text-status-warning-fg" />
                 </div>
                 <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
                   {data.followUps.dueToday}
@@ -347,13 +268,10 @@ export function DashboardClient() {
                 </p>
               </Link>
 
-              <Link
-                href="/follow-ups?view=upcoming"
-                className="rounded-lg border border-border bg-card p-4 transition-colors hover:bg-muted/40"
-              >
+              <Link href="/follow-ups?view=upcoming" className={KPI_LINK_CLASS}>
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>Upcoming follow-ups</span>
-                  <CheckCircle2 className="size-4 text-emerald-600" />
+                  <CheckCircle2 className="size-4 text-status-success-fg" />
                 </div>
                 <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
                   {data.followUps.upcoming}
@@ -365,7 +283,91 @@ export function DashboardClient() {
             </div>
           </section>
 
-          {/* Conversion Summary + Pipeline Distribution */}
+          {/* Lifetime Active Lead Pipeline */}
+          <section
+            aria-label="Active lead pipeline"
+            className="flex flex-col gap-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-medium text-foreground">
+                Active pipeline (lifetime)
+              </h2>
+              {data.lifetime.totalArchived > 0 && (
+                <span className="text-xs text-muted-foreground">
+                  {data.lifetime.totalArchived} archived excluded
+                </span>
+              )}
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              <Link href="/leads" className={KPI_LINK_CLASS}>
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <span>Total active leads</span>
+                  <Users className="size-4" />
+                </div>
+                <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
+                  {data.lifetime.totalActive}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {data.lifetime.conversion.openCount} open in pipeline
+                </p>
+              </Link>
+
+              <Link href="/leads?status=NEW" className={KPI_LINK_CLASS}>
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <span>New leads</span>
+                  <UserPlus className="size-4 text-status-info-fg" />
+                </div>
+                <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
+                  {data.lifetime.byStatus.NEW}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Awaiting first contact
+                </p>
+              </Link>
+
+              <Link href="/leads?status=INTERESTED" className={KPI_LINK_CLASS}>
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <span>Interested leads</span>
+                  <TrendingUp className="size-4 text-status-warning-fg" />
+                </div>
+                <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
+                  {data.lifetime.byStatus.INTERESTED}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {data.lifetime.byStatus.FOLLOW_UP} in follow-up stage
+                </p>
+              </Link>
+
+              <Link href="/leads?status=CONVERTED" className={KPI_LINK_CLASS}>
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <span>Converted leads</span>
+                  <UserCheck className="size-4 text-status-success-fg" />
+                </div>
+                <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
+                  {data.lifetime.byStatus.CONVERTED}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {data.lifetime.conversion.conversionRate}% of active leads
+                </p>
+              </Link>
+
+              <Link href="/leads?status=LOST" className={KPI_LINK_CLASS}>
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <span>Lost leads</span>
+                  <XCircle className="size-4 text-status-danger-fg" />
+                </div>
+                <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
+                  {data.lifetime.byStatus.LOST}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {data.lifetime.conversion.lossRate}% loss rate
+                </p>
+              </Link>
+            </div>
+          </section>
+
+          {/* Conversion Summary + Attention Queue */}
           <div className="grid gap-4 lg:grid-cols-3">
             <Card className="lg:col-span-2">
               <CardHeader>
@@ -381,7 +383,7 @@ export function DashboardClient() {
               </CardHeader>
               <CardContent className="flex flex-col gap-5">
                 <div className="grid gap-3 sm:grid-cols-4">
-                  <div className="rounded-lg border border-border bg-background p-3">
+                  <div className="rounded-lg border border-border bg-background/60 p-3">
                     <p className="text-xs text-muted-foreground">
                       Leads in period
                     </p>
@@ -389,7 +391,7 @@ export function DashboardClient() {
                       {data.periodSummary.leadsCreated}
                     </p>
                   </div>
-                  <div className="rounded-lg border border-border bg-background p-3">
+                  <div className="rounded-lg border border-border bg-background/60 p-3">
                     <p className="text-xs text-muted-foreground">
                       Admissions in period
                     </p>
@@ -397,7 +399,7 @@ export function DashboardClient() {
                       {data.periodSummary.admissions}
                     </p>
                   </div>
-                  <div className="rounded-lg border border-border bg-background p-3">
+                  <div className="rounded-lg border border-border bg-background/60 p-3">
                     <p className="text-xs text-muted-foreground">
                       Overall conversion
                     </p>
@@ -405,7 +407,7 @@ export function DashboardClient() {
                       {data.lifetime.conversion.conversionRate}%
                     </p>
                   </div>
-                  <div className="rounded-lg border border-border bg-background p-3">
+                  <div className="rounded-lg border border-border bg-background/60 p-3">
                     <p className="text-xs text-muted-foreground">
                       Closed win rate
                     </p>
@@ -420,7 +422,7 @@ export function DashboardClient() {
                     Add leads to view pipeline status distribution.
                   </p>
                 ) : (
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-2.5">
                     <div
                       className="flex h-3 w-full overflow-hidden rounded-full bg-muted"
                       role="img"
@@ -431,10 +433,12 @@ export function DashboardClient() {
                         if (count === 0) return null;
                         const pct = (count / data.lifetime.totalActive) * 100;
                         return (
-                          <div
+                          <motion.div
                             key={seg.status}
+                            initial={{ width: 0 }}
+                            animate={{ width: `${pct}%` }}
+                            transition={{ duration: 0.4, ease: "easeOut" }}
                             className={seg.colorClass}
-                            style={{ width: `${pct}%` }}
                             title={`${seg.label}: ${count}`}
                           />
                         );
@@ -445,7 +449,7 @@ export function DashboardClient() {
                         <Link
                           key={seg.status}
                           href={`/leads?status=${seg.status}`}
-                          className="inline-flex items-center gap-1.5 hover:text-foreground"
+                          className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
                         >
                           <span
                             className={`size-2 rounded-full ${seg.colorClass}`}
@@ -497,12 +501,12 @@ export function DashboardClient() {
                     </EmptyHeader>
                   </Empty>
                 ) : (
-                  <div className="flex flex-col gap-2.5">
+                  <div className="flex flex-col gap-2">
                     {data.followUps.attentionQueue.map((item) => (
                       <Link
                         key={item.id}
                         href={`/leads/${item.leadId}`}
-                        className="flex flex-col gap-1 rounded-md border border-border p-2.5 transition-colors hover:bg-muted/40"
+                        className="flex flex-col gap-1.5 rounded-lg border border-border bg-background/50 p-3 transition-colors hover:border-foreground/20 hover:bg-accent/35"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="truncate text-sm font-medium text-foreground">
@@ -567,7 +571,7 @@ export function DashboardClient() {
                     </EmptyContent>
                   </Empty>
                 ) : (
-                  <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-2">
                     {data.periodSummary.sourceBreakdown.map((src) => {
                       const maxLeads = Math.max(
                         ...data.periodSummary.sourceBreakdown.map(
@@ -586,9 +590,9 @@ export function DashboardClient() {
                         <Link
                           key={src.sourceId || src.name}
                           href={href}
-                          className="group flex flex-col gap-1.5 rounded-md p-1.5 transition-colors hover:bg-muted/40"
+                          className="group flex flex-col gap-1.5 rounded-lg p-2 transition-colors hover:bg-accent/40"
                         >
-                          <div className="flex items-center justify-between text-sm">
+                          <div className="flex items-center justify-between gap-2 text-sm">
                             <span className="font-medium text-foreground group-hover:underline">
                               {src.name}
                             </span>
@@ -598,9 +602,11 @@ export function DashboardClient() {
                             </span>
                           </div>
                           <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                            <div
+                            <motion.div
+                              initial={{ width: 0 }}
+                              animate={{ width: `${widthPct}%` }}
+                              transition={{ duration: 0.4, ease: "easeOut" }}
                               className="h-full rounded-full bg-primary"
-                              style={{ width: `${widthPct}%` }}
                             />
                           </div>
                         </Link>
@@ -634,7 +640,7 @@ export function DashboardClient() {
                     </EmptyHeader>
                   </Empty>
                 ) : (
-                  <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-2">
                     {data.periodSummary.courseBreakdown.map((course) => {
                       const maxLeads = Math.max(
                         ...data.periodSummary.courseBreakdown.map(
@@ -653,9 +659,9 @@ export function DashboardClient() {
                         <Link
                           key={course.courseId || course.name}
                           href={href}
-                          className="group flex flex-col gap-1.5 rounded-md p-1.5 transition-colors hover:bg-muted/40"
+                          className="group flex flex-col gap-1.5 rounded-lg p-2 transition-colors hover:bg-accent/40"
                         >
-                          <div className="flex items-center justify-between text-sm">
+                          <div className="flex items-center justify-between gap-2 text-sm">
                             <span className="truncate font-medium text-foreground group-hover:underline">
                               {course.name}
                             </span>
@@ -665,9 +671,11 @@ export function DashboardClient() {
                             </span>
                           </div>
                           <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                            <div
-                              className="h-full rounded-full bg-emerald-600"
-                              style={{ width: `${widthPct}%` }}
+                            <motion.div
+                              initial={{ width: 0 }}
+                              animate={{ width: `${widthPct}%` }}
+                              transition={{ duration: 0.4, ease: "easeOut" }}
+                              className="h-full rounded-full bg-emerald-500"
                             />
                           </div>
                         </Link>
@@ -693,7 +701,8 @@ export function DashboardClient() {
               <CardContent>
                 {data.periodSummary.dailyTrend.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
-                    No lead activity recorded in {data.period.label.toLowerCase()}.
+                    No lead activity recorded in{" "}
+                    {data.period.label.toLowerCase()}.
                   </p>
                 ) : (
                   <div className="flex flex-col gap-2">
@@ -710,21 +719,23 @@ export function DashboardClient() {
                           1
                         );
                         const heightPct = Math.max(
-                          10,
+                          12,
                           Math.round((day.totalLeads / maxDay) * 100)
                         );
                         return (
                           <div
                             key={day.date}
-                            className="flex flex-1 flex-col items-center justify-end gap-1"
+                            className="flex h-full flex-1 flex-col items-center justify-end gap-1"
                             title={`${day.date}: ${day.totalLeads} leads (${day.convertedLeads} converted)`}
                           >
                             <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
                               {day.totalLeads}
                             </span>
-                            <div
-                              className="w-full max-w-8 rounded-t bg-primary/85"
-                              style={{ height: `${heightPct}%` }}
+                            <motion.div
+                              initial={{ height: 0 }}
+                              animate={{ height: `${heightPct}%` }}
+                              transition={{ duration: 0.35, ease: "easeOut" }}
+                              className="w-full max-w-8 rounded-t bg-primary/85 transition-colors hover:bg-primary"
                             />
                           </div>
                         );
@@ -765,7 +776,7 @@ export function DashboardClient() {
                       <Link
                         key={act.id}
                         href={`/leads/${act.leadId}`}
-                        className="flex items-start justify-between gap-3 py-2 text-sm transition-colors hover:bg-muted/30"
+                        className="flex items-start justify-between gap-3 py-2.5 text-sm transition-colors first:pt-0 last:pb-0 hover:text-primary"
                       >
                         <div className="min-w-0">
                           <p className="truncate font-medium text-foreground">
@@ -785,7 +796,7 @@ export function DashboardClient() {
               </CardContent>
             </Card>
           </div>
-        </>
+        </motion.div>
       )}
     </div>
   );
