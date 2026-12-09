@@ -62,6 +62,14 @@ const MANUAL_OPTIONS: Array<{
 
 const SYSTEM_EVENT_LABELS: Record<string, string> = {
   LEAD_CREATED: "Lead created",
+  LEAD_UPDATED: "Lead updated",
+  LEAD_STATUS_CHANGED: "Status changed",
+  LEAD_PRIORITY_CHANGED: "Priority changed",
+  LEAD_CONVERTED: "Lead converted",
+  LEAD_LOST: "Lead lost",
+  LEAD_REOPENED: "Lead reopened",
+  LEAD_ARCHIVED: "Lead archived",
+  LEAD_RESTORED: "Lead restored",
   FOLLOW_UP_SCHEDULED: "Follow-up scheduled",
   FOLLOW_UP_UPDATED: "Follow-up updated",
   FOLLOW_UP_COMPLETED: "Follow-up completed",
@@ -75,6 +83,8 @@ interface ActivityTimelineSectionProps {
   loading: boolean;
   errorMessage: string | null;
   timezone?: string;
+  order?: "asc" | "desc";
+  onOrderChange?: (order: "asc" | "desc") => void;
   onRetry: () => void;
   onActivityCreated: (activity: ActivityItem) => void;
 }
@@ -85,6 +95,8 @@ export function ActivityTimelineSection({
   loading,
   errorMessage,
   timezone = DEFAULT_BUSINESS_TIMEZONE,
+  order = "desc",
+  onOrderChange,
   onRetry,
   onActivityCreated,
 }: ActivityTimelineSectionProps) {
@@ -165,6 +177,7 @@ export function ActivityTimelineSection({
                   <FieldLabel htmlFor="activity-type">Channel</FieldLabel>
                   <Select
                     value={type}
+                    items={MANUAL_OPTIONS}
                     onValueChange={(value) =>
                       setType(
                         (value as ActivityCommunicationMethod) ?? "CALL"
@@ -226,14 +239,41 @@ export function ActivityTimelineSection({
       </Card>
 
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base font-medium">
-            Activity timeline
-          </CardTitle>
-          <CardDescription>
-            Chronological record of communications and follow-up events (
-            {timezone}).
-          </CardDescription>
+        <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <CardTitle className="text-base font-medium">
+              Activity timeline
+            </CardTitle>
+            <CardDescription>
+              Chronological record of communications, status changes, and
+              follow-up events ({timezone}).
+            </CardDescription>
+          </div>
+          {onOrderChange && (
+            <Select
+              value={order}
+              items={[
+                { value: "desc", label: "Newest first" },
+                { value: "asc", label: "Oldest first" },
+              ]}
+              onValueChange={(value) =>
+                onOrderChange((value as "asc" | "desc") ?? "desc")
+              }
+            >
+              <SelectTrigger
+                aria-label="Timeline order"
+                className="w-full sm:w-36"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="desc">Newest first</SelectItem>
+                  <SelectItem value="asc">Oldest first</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          )}
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -268,7 +308,7 @@ export function ActivityTimelineSection({
               </EmptyHeader>
             </Empty>
           ) : (
-            <ol className="flex flex-col divide-y divide-border">
+            <ol className="relative flex flex-col gap-4 pl-5 before:absolute before:top-2 before:bottom-2 before:left-[5px] before:w-px before:bg-border">
               {activities.map((item) => {
                 const methodToShow =
                   item.communicationMethod ??
@@ -279,7 +319,11 @@ export function ActivityTimelineSection({
                   SYSTEM_EVENT_LABELS[item.type] ?? item.type;
 
                 return (
-                  <li key={item.id} className="flex flex-col gap-1.5 py-3.5 first:pt-0 last:pb-0">
+                  <li key={item.id} className="relative flex flex-col gap-1.5 rounded-lg border border-border bg-background/45 p-3">
+                    <span
+                      className="absolute top-4 -left-[18px] size-2 rounded-full bg-primary ring-2 ring-card"
+                      aria-hidden="true"
+                    />
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
                         {methodToShow ? (
@@ -302,6 +346,20 @@ export function ActivityTimelineSection({
                       </time>
                     </div>
                     <p className="text-sm text-foreground">{item.description}</p>
+                    {typeof item.previousValue?.status === "string" &&
+                      typeof item.newValue?.status === "string" && (
+                        <p className="font-mono text-xs text-muted-foreground">
+                          {item.previousValue.status} → {item.newValue.status}
+                        </p>
+                      )}
+                    {item.type === "LEAD_PRIORITY_CHANGED" &&
+                      typeof item.previousValue?.priority === "string" &&
+                      typeof item.newValue?.priority === "string" && (
+                        <p className="font-mono text-xs text-muted-foreground">
+                          {item.previousValue.priority} →{" "}
+                          {item.newValue.priority}
+                        </p>
+                      )}
                     {item.type === "FOLLOW_UP_RESCHEDULED" &&
                       typeof item.previousValue?.scheduledAt === "string" &&
                       typeof item.newValue?.scheduledAt === "string" && (

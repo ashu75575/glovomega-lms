@@ -92,6 +92,7 @@ export function LeadDetailClient() {
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
   const [leadRefreshNonce, setLeadRefreshNonce] = useState(0);
   const [activitiesRefreshNonce, setActivitiesRefreshNonce] = useState(0);
+  const [activityOrder, setActivityOrder] = useState<"asc" | "desc">("desc");
 
   const [editLeadOpen, setEditLeadOpen] = useState(false);
   const [statusDialogOpen, setStatusDialogOpen] = useState(false);
@@ -147,7 +148,7 @@ export function LeadDetailClient() {
     let active = true;
     fetchLeadActivities(leadId, {
       limit: 50,
-      order: "desc",
+      order: activityOrder,
     })
       .then((data) => {
         if (!active) return;
@@ -169,7 +170,7 @@ export function LeadDetailClient() {
     return () => {
       active = false;
     };
-  }, [leadId, activitiesRefreshNonce]);
+  }, [leadId, activityOrder, activitiesRefreshNonce]);
 
   const reloadLeadAndFollowUps = useCallback(() => {
     setLoadingLead(true);
@@ -656,9 +657,17 @@ export function LeadDetailClient() {
             loading={loadingActivities}
             errorMessage={activitiesError}
             timezone={timezone}
+            order={activityOrder}
+            onOrderChange={(nextOrder) => {
+              if (nextOrder === activityOrder) return;
+              setLoadingActivities(true);
+              setActivityOrder(nextOrder);
+            }}
             onRetry={reloadActivities}
             onActivityCreated={(created) =>
-              setActivities((prev) => [created, ...prev])
+              setActivities((prev) =>
+                activityOrder === "asc" ? [...prev, created] : [created, ...prev]
+              )
             }
           />
         </div>
