@@ -11,7 +11,7 @@ const {
 
 // --- Validation ---
 
-const DASHBOARD_PERIODS = Object.freeze(['7d', '30d', 'this_month', 'all']);
+const DASHBOARD_PERIODS = Object.freeze(['today', '7d', '30d', 'this_month', 'all']);
 
 function validateDashboardQuery(query) {
   const input = query && typeof query === 'object' ? query : {};
@@ -41,6 +41,7 @@ function validateDashboardQuery(query) {
 // --- Service ---
 
 const PERIOD_LABELS = {
+  today: 'Today (Daily)',
   '7d': 'Last 7 days',
   '30d': 'Last 30 days',
   this_month: 'This month',
@@ -62,7 +63,10 @@ function resolvePeriodRange(period, now, timezone) {
   let fromDate = null;
   let toDate = null;
 
-  if (period === '7d') {
+  if (period === 'today') {
+    fromDate = todayKey;
+    toDate = todayKey;
+  } else if (period === '7d') {
     fromDate = formatYmdUtc(new Date(Date.UTC(y, m - 1, d - 6)));
     toDate = todayKey;
   } else if (period === '30d') {

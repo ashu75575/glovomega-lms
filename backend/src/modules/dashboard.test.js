@@ -19,7 +19,7 @@ test('validateDashboardQuery validates period values', () => {
   assert.equal(def.errors, null);
   assert.equal(def.data.period, '30d');
 
-  for (const p of ['7d', '30d', 'this_month', 'all']) {
+  for (const p of ['today', '7d', '30d', 'this_month', 'all']) {
     const res = validateDashboardQuery({ period: p });
     assert.equal(res.errors, null);
     assert.equal(res.data.period, p);

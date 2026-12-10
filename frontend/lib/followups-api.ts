@@ -189,7 +189,7 @@ export interface ActivityItem {
   createdAt: string;
 }
 
-export type DashboardPeriod = "7d" | "30d" | "this_month" | "all";
+export type DashboardPeriod = "today" | "7d" | "30d" | "this_month" | "all";
 
 export interface DashboardSummary {
   timezone: string;
