@@ -1,51 +1,180 @@
 # Glovomega LMS
 
-A production-oriented, single-operator Lead Management System (CRM) for coaching institutes. It centralizes student enquiries, course interest, communication history, follow-ups, admission outcomes, and operational reporting.
+A single-operator Lead Management System (CRM) built for coaching institutes to centralize student enquiries, course interest, follow-up scheduling, communication history, admission outcomes, and reporting.
 
-## Tech Stack
+## Problem Statement & Objectives
 
-- **Frontend:** Next.js, TypeScript, Tailwind CSS, shadcn/ui
-- **Backend:** Node.js, Express.js, MongoDB
+Coaching institutes often track student enquiries across spreadsheets, paper registers, and messaging apps, leading to missed callbacks, duplicate enquiries, and poor visibility into conversion rates.
+
+Glovomega LMS solves this with a unified operational workspace designed to:
+
+- Capture and deduplicate student enquiries with normalized mobile matching.
+- Separate **lead pipeline status** from **follow-up task status** and **admission/loss outcomes**.
+- Maintain an immutable, chronological communication and audit timeline for every lead.
+- Surface overdue and due-today callbacks on an operational dashboard.
+- Provide period-based conversion and lead-source analytics for business review.
+
+## Key Features
+
+- **Single-Operator Authentication:** Provisioned operator login with Argon2id password hashing and `httpOnly` session cookies (no public registration).
+- **Operational Dashboard:** Real-time counts for Total, New, Interested, Converted, and Lost leads alongside Pending and Upcoming follow-ups, pipeline distribution, recent activity, and an actionable follow-up queue.
+- **Lead Management:** Create, edit, search, filter, sort, archive/restore, and permanently delete leads with automatic duplicate mobile detection and forced-duplicate audit reasons.
+- **Follow-Up Lifecycle:** Schedule, edit, complete (with outcome), reschedule (linked `rescheduledFrom`/`rescheduledTo`), and cancel follow-ups across `overdue`, `today`, `upcoming`, `completed`, `cancelled`, and `all` views.
+- **Immutable Activity Timeline:** Automatic system audit events (creation, edits, status/priority changes, follow-up actions) plus manual communication logs (`CALL`, `WHATSAPP`, `EMAIL`, `MEETING`, `NOTE`).
+- **Reports & Analytics:** Daily (`today`), Weekly (`7d`), Monthly (`this_month` / `30d`), and All-time (`all`) reporting with lead generation volume, conversion rates, daily trends, source analysis, and course breakdowns.
+- **Workspace Settings:** Light, dark, and system theme preferences plus live backend/database health checks.
+
+## Technology Stack
+
+| Layer | Technology |
+| --- | --- |
+| **Frontend** | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/ui, Base UI, Lucide Icons, Framer Motion |
+| **Backend** | Node.js, Express 5 (CommonJS) |
+| **Database** | MongoDB (official `mongodb` v7 driver with multi-document transactions; no Mongoose) |
+| **Security** | `argon2` (Argon2id), `helmet`, `cors`, `cookie-parser`, `express-rate-limit`, CSRF origin verification |
+
+## Architecture Overview
+
+Glovomega LMS uses a decoupled client-server architecture:
+
+- **Frontend (`frontend/`):** Next.js App Router client communicating with the Express API via `fetch` (`credentials: "include"`).
+- **Backend (`backend/`):** Modular Express 5 REST API (`/api/v1/*`) organized into single-file domain modules (`auth`, `leads`, `followups`, `activities`, `dashboard`).
+- **Database:** MongoDB replica set (required for multi-document ACID transactions via `runInTransaction`).
+
+See [Architecture Documentation](docs/ARCHITECTURE.md) for diagrams and design details.
+
+## Screenshots
+
+Screenshots are not yet included in Version 1. Add captured UI screenshots under `docs/screenshots/` and reference them here.
 
 ## Project Structure
 
 ```text
-├── frontend/        # Next.js + TypeScript + Tailwind CSS + shadcn/ui
-├── backend/         # Express.js + MongoDB API
-├── docs/            # Public API documentation and screenshots
+glovomega-lms/
+├── backend/
+│   ├── src/
+│   │   ├── config/          # Environment loading & MongoDB connection/indexes
+│   │   ├── constants/       # Lead, follow-up, and activity domain enums
+│   │   ├── middleware/      # Auth, session cookies, CSRF origin, error handling
+│   │   ├── modules/         # Single-file modules (auth, leads, followups, activities, dashboard) + tests
+│   │   ├── scripts/         # Operator provisioning & sample lead seeders
+│   │   ├── utils/           # HTTP errors, mobile normalization, IST timezone utilities
+│   │   ├── app.js           # Express app factory
+│   │   └── server.js        # HTTP server entrypoint
+│   ├── .env.example
+│   └── package.json
+├── frontend/
+│   ├── app/
+│   │   ├── (app)/           # Authenticated routes: dashboard, leads, follow-ups, reports, settings
+│   │   └── login/           # Operator sign-in page
+│   ├── components/          # UI primitives, app shell, lead & follow-up dialogs
+│   ├── lib/                 # Typed API clients & timezone formatting
+│   ├── .env.example
+│   └── package.json
+├── docs/                    # Project documentation
 ├── CONTRIBUTING.md
-├── LICENSE
-└── package.json
+└── .gitignore
 ```
 
 ## Getting Started
 
-1. **Install dependencies:**
+### Prerequisites
 
-   ```bash
-   cd frontend && npm install
-   cd ../backend && npm install
-   ```
+- **Node.js** (v20+ recommended; Node's built-in `node --test` runner is used for backend tests)
+- **MongoDB** running as a **replica set** (e.g., MongoDB Atlas or a local replica set) because lead and follow-up mutations use multi-document transactions.
 
-2. **Run in development:**
+### 1. Install Dependencies
 
-   ```bash
-   # Frontend (http://localhost:3000)
-   cd frontend && npm run dev
+```bash
+cd backend && npm install
+cd ../frontend && npm install
+```
 
-   # Backend
-   cd backend && npm start
-   ```
+### 2. Configure Environment Variables
+
+**Backend (`backend/.env`):** Copy `backend/.env.example` and fill in your values:
+
+```env
+NODE_ENV=development
+PORT=5001
+FRONTEND_URL=http://localhost:3000
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/<dbname>
+SESSION_COOKIE_NAME=glovomega_session
+SESSION_TTL_HOURS=24
+APP_TIMEZONE=Asia/Kolkata
+OPERATOR_NAME=Institute Operator
+OPERATOR_EMAIL=operator@example.com
+OPERATOR_PASSWORD=your-strong-password
+```
+
+**Frontend (`frontend/.env.local`):** Optional in local development (defaults to `http://localhost:5001` if omitted):
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:5001
+```
+
+### 3. Seed Operator & Sample Data
+
+Provision the operator account (required before first login; `OPERATOR_PASSWORD` must be at least 8 characters):
+
+```bash
+cd backend
+npm run seed:operator
+```
+
+Optionally seed sample leads, follow-ups, and activities for development:
+
+```bash
+npm run seed:leads
+```
+
+### 4. Run the Application
+
+```bash
+# Terminal 1 — Backend (http://localhost:5001)
+cd backend && npm run dev
+
+# Terminal 2 — Frontend (http://localhost:3000)
+cd frontend && npm run dev
+```
+
+For production builds:
+
+```bash
+# Backend
+cd backend && npm start
+
+# Frontend
+cd frontend && npm run build && npm start
+```
+
+### 5. Run Verification Checks
+
+```bash
+# Backend integration tests (run sequentially against MongoDB)
+cd backend && node --test --test-concurrency=1 src/modules/*.test.js
+
+# Frontend typecheck & lint
+cd frontend && npm run typecheck && npm run lint
+```
+
+## Security Overview
+
+- **Password Hashing:** Argon2id (`argon2.argon2id`) via `argon2`.
+- **Sessions:** Opaque 32-byte random tokens stored as SHA-256 hashes in MongoDB with a TTL expiration index; delivered in `httpOnly`, `sameSite: "lax"` cookies (`secure: true` in production).
+- **Rate Limiting:** `POST /api/v1/auth/login` is limited to 10 requests per 15-minute window per IP.
+- **Origin / CSRF Protection:** Non-GET/HEAD/OPTIONS requests with an `Origin` header are validated against `FRONTEND_URL` (plus `127.0.0.1` on the same port in non-production).
+- **Headers & Body Limits:** `helmet` security headers and `100kb` JSON body limit.
+
+See [Authentication & Security](docs/AUTHENTICATION.md) for full details.
 
 ## Documentation
 
+- [Architecture](docs/ARCHITECTURE.md)
+- [Features](docs/FEATURES.md)
+- [Database Schema & Indexes](docs/DATABASE.md)
 - [API Reference](docs/API.md)
+- [Authentication & Security](docs/AUTHENTICATION.md)
+- [Operator User Guide](docs/USER_GUIDE.md)
 - [Contributing Guide](CONTRIBUTING.md)
-- [License](LICENSE)
 
-## Product Constraints
-
-- Single authorized operator; no public registration.
-- Designed for coaching institute enquiry and admission workflows.
-- Lead status, follow-up status, and admission information are tracked as distinct concepts.
-- Never commit `.env` files, credentials, database connection strings, JWT secrets, or real student data.
