@@ -45,7 +45,27 @@ See [Architecture Documentation](docs/ARCHITECTURE.md) for diagrams and design d
 
 ## Screenshots
 
-Screenshots are not yet included in Version 1. Add captured UI screenshots under `docs/screenshots/` and reference them here.
+### Operator Login
+![Operator Login](docs/screenshots/login.png)
+
+### Operational Dashboard
+![Operational Dashboard](docs/screenshots/dashboard.png)
+
+### Leads Directory & Add Lead Modal
+![Leads Directory](docs/screenshots/leads-directory.png)
+![Add New Lead Modal](docs/screenshots/add-lead-modal.png)
+
+### Lead Detail, Follow-ups & Activity Timeline
+![Lead Detail](docs/screenshots/lead-detail.png)
+
+### Reports & Analytics
+![Reports & Analytics](docs/screenshots/reports.png)
+
+### Follow-ups Queue & Scheduling (Mobile)
+<p align="left">
+  <img src="docs/screenshots/followups-mobile.png" alt="Follow-ups Queue (Mobile)" width="360" />
+  <img src="docs/screenshots/schedule-followup-mobile.png" alt="Schedule Follow-up Modal (Mobile)" width="360" />
+</p>
 
 ## Project Structure
 

@@ -8,6 +8,8 @@ This document describes the authentication and security controls verified in the
 - Operator accounts are provisioned out-of-band using [seed-operator.js](../backend/src/scripts/seed-operator.js) (`npm run seed:operator` in `backend/`), which requires `OPERATOR_EMAIL` and `OPERATOR_PASSWORD` (minimum 8 characters).
 - Only users with `isActive: true` and a valid `passwordHash` can sign in or hold active sessions.
 
+![Operator Login](screenshots/login.png)
+
 ## 2. Password Hashing
 
 - Implemented in [auth.js](../backend/src/modules/auth.js) using the `argon2` package with **Argon2id** (`type: argon2.argon2id`).

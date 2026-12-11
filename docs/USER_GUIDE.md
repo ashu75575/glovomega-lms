@@ -10,6 +10,8 @@ This guide explains how an institute operator uses Glovomega LMS for daily admis
 3. Upon successful sign-in, you are redirected to `/dashboard`.
 4. To sign out, click the sign-out control in the navigation sidebar/header, which clears your session cookie and returns you to `/login`.
 
+![Operator Login](screenshots/login.png)
+
 ## 2. Viewing the Dashboard
 
 The **Dashboard** (`/dashboard`) shows the current operational state of the institute:
@@ -18,6 +20,8 @@ The **Dashboard** (`/dashboard`) shows the current operational state of the inst
 - **Pipeline Status:** Visual breakdown of active leads across all 6 stages (`NEW`, `CONTACTED`, `INTERESTED`, `FOLLOW_UP`, `CONVERTED`, `LOST`).
 - **Follow-up Queue:** Summary counts for **Overdue**, **Due today**, and **Upcoming**, plus a prioritized list of overdue and due-today callbacks. Click any item to open that student's lead detail page.
 - **Recent Activity:** The latest lead and follow-up events across the workspace.
+
+![Operational Dashboard](screenshots/dashboard.png)
 
 ## 3. Managing Leads
 
@@ -28,11 +32,15 @@ Open **Leads** (`/leads`) from the sidebar.
 1. Click **New lead** and fill in required fields: **Full name**, **Mobile**, **Course**, and **Lead source** (plus optional email, alternate mobile, guardian details, location, education level, learning mode, preferred batch, expected budget, priority, and remarks).
 2. **Duplicate Detection:** As you enter a mobile number, the system checks for existing leads with the same normalized number. If a match exists, saving requires confirming duplicate creation and providing a **Duplicate reason** (recorded in the activity log).
 
+![Add New Lead Modal](screenshots/add-lead-modal.png)
+
 ### Searching & Filtering
 
 - Search by student name, mobile number, or email.
 - Filter by **Status**, **Priority** (`LOW`, `MEDIUM`, `HIGH`), **Course**, **Source**, **Learning mode** (`ONLINE`, `OFFLINE`, `HYBRID`), **Archive scope** (`active`, `archived`, `all`), or **Created date range**.
 - Sort by newest, oldest, recently updated, or student name.
+
+![Leads Directory](screenshots/leads-directory.png)
 
 ### Updating Lead Status
 
@@ -62,12 +70,19 @@ Open **Follow-ups** (`/follow-ups`) from the sidebar or schedule directly from a
   - **Reschedule:** Pick a new date/time (and optional method, purpose, or reason). The old task is marked `CANCELLED` and linked to the new `PENDING` follow-up.
   - **Cancel:** Mark `CANCELLED` with an optional reason.
 
+<p align="left">
+  <img src="screenshots/followups-mobile.png" alt="Follow-ups Queue (Mobile)" width="360" />
+  <img src="screenshots/schedule-followup-mobile.png" alt="Schedule Follow-up Modal (Mobile)" width="360" />
+</p>
+
 ## 5. Accessing & Logging Lead History
 
 On any lead's detail page (`/leads/[id]`):
 
 - **Activity Timeline:** Displays all system events (creation, field edits, priority/status changes, follow-up actions) and manual communications in chronological order.
 - **Log Communication:** Record a **Call**, **WhatsApp**, **Email**, **Meeting**, or **Note** with a description. Entries are append-only and cannot be edited or deleted.
+
+![Lead Detail](screenshots/lead-detail.png)
 
 ## 6. Generating and Interpreting Reports
 
@@ -82,3 +97,5 @@ Open **Reports** (`/reports`) from the sidebar:
 2. Review **Leads generated**, **Conversions** (and period conversion %), **Overall conversion / win rate**, and **Loss rate**.
 3. Inspect the **Lead generation & conversion trend** bar chart for daily enquiry volume across the selected period.
 4. Use **Lead-source analysis** and **Course conversion breakdown** to compare volume, converted count, and conversion percentage per source/course. Click any row to drill down into matching leads.
+
+![Reports & Analytics](screenshots/reports.png)

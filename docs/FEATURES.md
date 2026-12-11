@@ -14,6 +14,8 @@ This document describes the modules implemented in Glovomega LMS (Version 1) and
   - Operator provisioning via CLI (`npm run seed:operator` in `backend/`).
 - **Not in Version 1:** Public signup, self-service password reset, multi-user accounts, or role-based access control.
 
+![Operator Login](screenshots/login.png)
+
 ### 2. Dashboard
 
 - **Purpose:** Provides an immediate view of current operational state without historical clutter.
@@ -31,6 +33,8 @@ This document describes the modules implemented in Glovomega LMS (Version 1) and
   - **Recent activity:** Latest 8 activity entries across leads.
   - **Quick navigation:** Direct links to Leads, Follow-ups, and Reports.
 
+![Operational Dashboard](screenshots/dashboard.png)
+
 ### 3. Lead Management
 
 - **Purpose:** End-to-end tracking of student enquiries from initial capture to admission or loss.
@@ -45,6 +49,10 @@ This document describes the modules implemented in Glovomega LMS (Version 1) and
   - **Archive, Restore & Permanent Delete:** Soft-archiving (`isArchived: true`) preserves follow-ups and history; permanent deletion removes the lead along with its follow-ups and activities transactionally.
   - **Lead Detail Page (`/leads/[id]`):** Full profile, next scheduled follow-up, status controls, follow-up scheduling, and chronological activity timeline.
 
+![Leads Directory](screenshots/leads-directory.png)
+![Add New Lead Modal](screenshots/add-lead-modal.png)
+![Lead Detail](screenshots/lead-detail.png)
+
 ### 4. Follow-Up Management
 
 - **Purpose:** Dedicated task queue for scheduled callbacks and meetings, independent of lead status.
@@ -57,6 +65,11 @@ This document describes the modules implemented in Glovomega LMS (Version 1) and
     - **Complete:** Records `outcome`, optional `completionRemarks`, and `completedAt`.
     - **Reschedule:** Marks the original follow-up `CANCELLED` (`rescheduledTo`) and creates a linked `PENDING` replacement (`rescheduledFrom`) in a single transaction.
     - **Cancel:** Marks `PENDING` follow-up `CANCELLED` with an optional `reason`.
+
+<p align="left">
+  <img src="screenshots/followups-mobile.png" alt="Follow-ups Queue (Mobile)" width="360" />
+  <img src="screenshots/schedule-followup-mobile.png" alt="Schedule Follow-up Modal (Mobile)" width="360" />
+</p>
 
 ### 5. Activity & History Tracking
 
@@ -76,6 +89,8 @@ This document describes the modules implemented in Glovomega LMS (Version 1) and
   - **Lead-Source Analysis:** Lead volume, converted count, and conversion percentage per source, with drill-down links to `/leads?sourceId=...`.
   - **Course Conversion Breakdown:** Lead volume, converted count, and conversion percentage per course, with drill-down links to `/leads?courseId=...`.
 - **Not in Version 1:** Custom arbitrary start/end date-range picker in Reports, CSV/PDF report export.
+
+![Reports & Analytics](screenshots/reports.png)
 
 ### 7. Settings
 
